@@ -3,10 +3,10 @@ export const bindings = [
     {action:'gas', label:'Throttle', key:'W', pad:'RT', button:7, pedal:true},
     {action:'brake', label:'Brake', key:'S', pad:'LT', button:6, pedal:true},
     {action:'clutch', label:'Clutch', key:'V', pad:'B', button:1, pedal:true, manual:true},
-    {action:'down', label:'Shift down', key:'Z', pad:'LB', button:4, manual:true},
-    {action:'up', label:'Shift up', key:'X', pad:'RB', button:5, manual:true},
+    {action:'down', label:'Shift down', key:'Q', pad:'LB', button:4, manual:true},
+    {action:'up', label:'Shift up', key:'E', pad:'RB', button:5, manual:true},
     {action:'mode', label:'Mode', key:'G', pad:'Y', button:3},
-    {action:'ignition', label:'Ignition', key:'E', pad:'A', button:0}
+    {action:'ignition', label:'Ignition', key:'F', pad:'A', button:0}
 ];
 
 export const keys = new Map(bindings.map(b => ['Key' + b.key, b.action]));

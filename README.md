@@ -46,10 +46,10 @@ road vehicles from the current catalog and skips propeller engines.
 | Action | Keyboard | Standard controller |
 |---|---|---|
 | Throttle / brake | W / S or ↑ / ↓ | RT / LT (analog) |
-| Shift up / down in Manual | X / Z | RB / LB |
+| Shift up / down in Manual | E / Q | RB / LB |
 | Clutch in Manual | V | B |
 | Toggle transmission | G | Y |
-| Start / stop | E | A |
+| Start / stop | F | A |
 | Previous / next engine | ← / → | D-pad left / right |
 
 Press a controller button to make it visible to the browser. You may need to

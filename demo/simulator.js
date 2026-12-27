@@ -7,6 +7,7 @@ import {meter, scale, telemetry, units} from './instruments.js';
 const $ = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
 const controls = new Controls();
+const shiftUp = bindings.find(b => b.action === 'up');
 const picker = $('engine');
 let library, preset, context, worklet, node, gain, starting = false;
 let light = false, drive, frame, dash = [0, 0, 0], normalMic = 0;
@@ -16,7 +17,7 @@ let waitForRelease = false;
 function status(message = '') {
     clearTimeout(noticeTimer);
     if (message) noticeTimer = setTimeout(() => status(), 3000);
-    const up = device === 'keyboard' ? 'X' : 'RB';
+    const up = device === 'keyboard' ? shiftUp.key : shiftUp.pad;
     $('status').textContent = message ||
         (device === 'controller' && !connected ? 'Press a button on a connected controller.' :
         node && !controls.automatic && !dash[2] ? (controls.assist ? 'Press ' + up + ' for first gear.' :
@@ -352,8 +353,7 @@ guide();
 try {
     library = await loadLibrary();
     const {presets} = library.physics;
-    const requested = new URLSearchParams(location.search).get('engine');
-    const key = presets.some(p => !p.prop && p.key === requested) ? requested : 'ferrari-458-italia';
+    const key = new URLSearchParams(location.search).get('engine');
     presets.forEach((p, id) => {
         if (!p.prop) picker.add(new Option(p.name, id, false, p.key === key));
     });

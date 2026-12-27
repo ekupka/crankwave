@@ -163,6 +163,9 @@ assert.equal(live.process([], [stereo]), false);
 // launch, an assisted shift, an automatic upshift and a full stop.
 {
     const driver = new Controls();
+    assert.equal(keys.get('KeyF'), 'ignition');
+    assert.equal(keys.get('KeyE'), 'up');
+    assert.equal(keys.get('KeyQ'), 'down');
     const buttons = Array.from({length:17}, () => ({pressed:false, value:0}));
     buttons[7].value = .65;
     buttons[5].pressed = true;

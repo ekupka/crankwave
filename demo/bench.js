@@ -175,7 +175,7 @@ function press(key) {
     const digit = /^[0-9]$/.test(key);
     held.add(key);
     keycaps.get(digit ? '0–9' : key).classList.add('active');
-    if (key === 'E') return $('play').click();
+    if (key === 'F') return $('play').click();
     if (key === '←' || key === '→') {
         const count = $('engines').childElementCount;
         return select((id + count + (key === '→' ? 1 : -1)) % count);
@@ -195,7 +195,7 @@ function press(key) {
     if (digit) drive.latch = Number(key) / 9;
     if (['W', '↑', 'S', '↓'].includes(key)) drive.latch = 0;
     if (key === 'Space') drive.blip = 0.22;
-    if (key === 'X' || key === 'Z') pendingShift = key === 'X' ? 1 : -1;
+    if (key === 'E' || key === 'Q') pendingShift = key === 'E' ? 1 : -1;
     if (key === 'G') automatic = !automatic;
     dashboard();
     if (!running && !$('play').disabled) start().catch(fail);
