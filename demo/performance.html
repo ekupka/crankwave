@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="mark.svg">
+<title>Crankwave Lab · Engine performance</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="performance.css">
+<body>
+<header class="masthead">
+    <a class="brand" href="drive.html"><img src="crankwave.svg" alt="Crankwave" width="186" height="30"></a>
+    <nav aria-label="Crankwave">
+        <a id="driveLink" href="drive.html">Drive</a>
+        <a id="studioLink" href="./">Studio</a>
+        <a href="garage.html">Garage</a>
+        <a href="performance.html" aria-current="page">Lab</a>
+    </nav>
+    <small>Performance profiler</small>
+</header>
+<main>
+    <div class="row title">
+        <h1>Performance Lab</h1>
+        <button id="csv" disabled>Download CSV ↓</button>
+    </div>
+    <form id="controls">
+        <label>Catalog
+            <select id="catalog"><option value="current">Current</option><option value="legacy">Legacy</option></select>
+        </label>
+        <label>Engine profile<select id="engine" disabled></select></label>
+        <label>Quality
+            <select id="quality">
+                <option value="both">Compare both</option>
+                <option value="full">Normal</option>
+                <option value="light">Light</option>
+            </select>
+        </label>
+        <label>RPM<input type="number" id="rpm" required aria-describedby="range"></label>
+        <label>Throttle (%)<input type="number" id="gas" min="0" max="100" value="80" required></label>
+        <button id="run" disabled>Run profile</button>
+        <p id="range"></p>
+    </form>
+    <article id="summary">
+        <div class="row"><h2>Render time</h2><small id="status" role="status">Loading catalog…</small></div>
+        <p id="settings"></p>
+        <p id="error" role="alert"></p>
+        <div id="results"></div>
+        <svg id="plot" role="img" aria-label="Mean microseconds per block across 48 batches"></svg>
+        <div class="row caption">
+            <p>µs per block · Batch 1–48</p>
+            <p>48 kHz stereo · 128 frames · 2,667 µs budget</p>
+        </div>
+        <p id="comparison"></p>
+        <progress id="progress" value="0" max="1" aria-label="Profile progress"></progress>
+    </article>
+    <article id="pipeline" hidden>
+        <h2>Normal · Pipeline breakdown</h2>
+        <p id="bottleneck"></p>
+        <div class="stages head"><span>Processing order</span><span>Relative to slowest stage</span><span>µs / block</span><span>Share</span></div>
+        <div id="rows"></div>
+    </article>
+    <details>
+        <summary>How timing works</summary>
+        <p>The worker holds RPM and throttle steady with the outside microphone. After 256 warmup blocks per renderer, it times 48 batches of 64 blocks. The chart and 95th percentile use batch averages. Time left is the playback deadline minus the mean render time. Runs exclude setup, the AudioWorklet, browser mixing and the audio device.</p>
+        <p>Normal runs a second pass with an instrumented build. The profiler subtracts estimated timer overhead for each stage, then scales each share to the measured mean. Cylinder stages include every cylinder or rotor face. A dash means the stage fell below measurement resolution.</p>
+        <p>Light synthesizes the sound from tone tables and has no stage breakdown. Compare both runs the renderers one at a time. Timer precision and other tasks on this device can affect results.</p>
+    </details>
+</main>
+<script type="module" src="performance.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Corolla LE Eco",
+  "preset": "toyota-corolla-le",
+  "blurb": "2014 2ZR-FAE. Higher compression and a fixed approximation of the Valvematic intake at load.",
+  "compression": 10.6,
+  "idle": 700,
+  "breath": 1.02,
+  "ivo": 345,
+  "ivc": 605,
+  "runnerLen": 0.32,
+  "plenum": 2.7,
+  "inLevel": 0.33,
+  "burnVar": 0.018,
+  "steep": 0.61,
+  "pedalTime": 0.35,
+  "spread": 6.31
+}

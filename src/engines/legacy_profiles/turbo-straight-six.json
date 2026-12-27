@@ -1,0 +1,35 @@
+{
+  "name": "Turbo Straight-six",
+  "blurb": "3.0 L big single turbo, blow-off valve",
+  "litres": 3,
+  "compression": 8.8,
+  "idle": 820,
+  "redline": 7800,
+  "inertia": 0.2,
+  "headerDia": 0.044,
+  "exNoise": 1.2,
+  "blown": "Turbo",
+  "boostBar": 1.4,
+  "spool": 1.35,
+  "whistle": 1.2,
+  "bov": "BlowOff",
+  "crackle": 0.7,
+  "inLevel": 0.4,
+  "mass": 1550,
+  "vmax": 300,
+  "grip": 0.85,
+  "cyl": [
+    [0, 0, 0.45],
+    [120, 0, 0.42],
+    [240, 0, 0.5],
+    [360, 0, 0.44],
+    [480, 0, 0.52],
+    [600, 0, 0.47]
+  ],
+  "exhaust": [
+    [0.18, 0.055, 3500, 0.82],
+    [1.8, 0.089, 7000, 0.97],
+    [0.45, 0.17, 3000, 0.94],
+    [0.55, 0.089, 8000, 0.97]
+  ]
+}

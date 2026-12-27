@@ -1,0 +1,6 @@
+/build/
+/wav/
+node_modules/
+.vs/
+.vscode/
+.DS_Store

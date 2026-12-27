@@ -1,0 +1,40 @@
+{
+  "name": "Air-cooled Flat-six",
+  "blurb": "3.6 L sports car, raspy, fan and valve clatter",
+  "litres": 3.6,
+  "boreStroke": 1.31,
+  "compression": 11.3,
+  "idle": 850,
+  "redline": 7600,
+  "inertia": 0.15,
+  "evo": 122,
+  "evc": 380,
+  "ivo": 342,
+  "ivc": 596,
+  "burnVar": 0.045,
+  "headerDia": 0.044,
+  "crossAfter": 1,
+  "crossMix": 0.6,
+  "steep": 1.1,
+  "crackle": 0.4,
+  "inLevel": 0.45,
+  "mechLevel": 0.3,
+  "mass": 1370,
+  "vmax": 300,
+  "shiftTime": 0.18,
+  "grip": 1,
+  "block": [1100, 2400, 4300],
+  "cyl": [
+    [0, 0, 0.4],
+    [120, 1, 0.44],
+    [240, 0, 0.52],
+    [360, 1, 0.42],
+    [480, 0, 0.47],
+    [600, 1, 0.5]
+  ],
+  "exhaust": [
+    [0.55, 0.06, 9000, 0.97],
+    [0.32, 0.13, 3600, 0.93],
+    [0.35, 0.062, 9000, 0.97]
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "Superbike Four",
+  "blurb": "1.0 L, 14,000 rpm, race can",
+  "litres": 1,
+  "boreStroke": 1.55,
+  "compression": 13,
+  "rodRatio": 2,
+  "idle": 1300,
+  "redline": 14000,
+  "inertia": 0.023,
+  "breath": 1.3,
+  "evo": 118,
+  "evc": 386,
+  "ivo": 334,
+  "ivc": 606,
+  "friction": 1.4,
+  "headerDia": 0.036,
+  "steep": 1.25,
+  "runnerLen": 0.15,
+  "plenum": 2.2,
+  "ductLen": 0.3,
+  "crackle": 0.6,
+  "inLevel": 0.55,
+  "mass": 270,
+  "vmax": 299,
+  "spread": 2.6,
+  "shiftTime": 0.055,
+  "grip": 1,
+  "squeal": 0.7,
+  "pedalTime": 0.13,
+  "block": [1300, 2700, 4800],
+  "cyl": [
+    [0, 0, 0.48],
+    [180, 0, 0.484],
+    [360, 0, 0.478],
+    [540, 0, 0.486]
+  ],
+  "exhaust": [
+    [0.7, 0.052, 13000, 0.98],
+    [0.3, 0.085, 6500, 0.95],
+    [0.08, 0.052, 13000, 0.99]
+  ]
+}

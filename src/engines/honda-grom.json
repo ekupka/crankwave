@@ -1,0 +1,29 @@
+{
+  "name": "Honda Grom",
+  "preset": "honda-super-cub",
+  "blurb": "Five-speed mini street bike with the same bore and stroke, a shorter pipe and snappier throttle.",
+  "redline": 9000,
+  "inertia": 0.01,
+  "breath": 1,
+  "headerDia": 0.025,
+  "runnerLen": 0.12,
+  "steep": 1.02,
+  "crackle": 0.11,
+  "exLevel": 0.7,
+  "inLevel": 0.46,
+  "mechLevel": 0.25,
+  "mass": 176,
+  "vmax": 103,
+  "gears": 5,
+  "spread": 3.02,
+  "shiftTime": 0.14,
+  "pedalTime": 0.12,
+  "cyl": [
+    [0, 0, 0.45]
+  ],
+  "exhaust": [
+    [0.24, 0.028, 9200, 0.98],
+    [0.28, 0.074, 4500, 0.94],
+    [0.06, 0.026, 8500, 0.97]
+  ]
+}

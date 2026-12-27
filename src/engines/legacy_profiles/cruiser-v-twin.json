@@ -1,0 +1,37 @@
+{
+  "name": "Cruiser V-twin",
+  "blurb": "1.8 L, 45 degree, uneven potato-potato beat",
+  "litres": 1.8,
+  "boreStroke": 0.9,
+  "compression": 9.6,
+  "idle": 780,
+  "redline": 5600,
+  "inertia": 0.18,
+  "evo": 116,
+  "evc": 388,
+  "ivo": 332,
+  "ivc": 604,
+  "burnVar": 0.09,
+  "headerDia": 0.046,
+  "steep": 1.4,
+  "exNoise": 1.5,
+  "runnerLen": 0.16,
+  "plenum": 0.7,
+  "crackle": 0.35,
+  "mechLevel": 0.22,
+  "mass": 400,
+  "vmax": 185,
+  "spread": 3.3,
+  "grip": 0.85,
+  "squeal": 0.7,
+  "block": [700, 1500, 3100],
+  "cyl": [
+    [0, 0, 0.45],
+    [315, 0, 0.62]
+  ],
+  "exhaust": [
+    [0.5, 0.05, 12000, 0.98],
+    [0.45, 0.07, 9000, 0.96],
+    [0.08, 0.054, 12000, 0.99]
+  ]
+}

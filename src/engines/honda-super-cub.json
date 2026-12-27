@@ -1,0 +1,43 @@
+{
+  "name": "Honda Super Cub C125",
+  "category": "Bike",
+  "blurb": "Four-speed step-through with a 124 cc air-cooled single and a long silencer.",
+  "litres": 0.124,
+  "boreStroke": 0.7924,
+  "compression": 10,
+  "idle": 1400,
+  "redline": 8500,
+  "inertia": 0.012,
+  "breath": 0.92,
+  "evo": 134,
+  "evc": 369,
+  "ivo": 351,
+  "ivc": 576,
+  "friction": 1.24,
+  "burnVar": 0.059,
+  "burnDur": 46,
+  "headerDia": 0.023,
+  "steep": 0.8,
+  "runnerLen": 0.135,
+  "plenum": 0.42,
+  "ductLen": 0.19,
+  "inLevel": 0.32,
+  "mechLevel": 0.32,
+  "block": [1470, 3020, 5160],
+  "mass": 185,
+  "vmax": 98,
+  "gears": 4,
+  "spread": 2.71,
+  "shiftTime": 0.24,
+  "grip": 0.63,
+  "squeal": 0.38,
+  "pedalTime": 0.17,
+  "cyl": [
+    [0, 0, 0.55]
+  ],
+  "exhaust": [
+    [0.3, 0.025, 7600, 0.96],
+    [0.42, 0.072, 2800, 0.91],
+    [0.07, 0.021, 6300, 0.95]
+  ]
+}

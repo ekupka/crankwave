@@ -1,0 +1,22 @@
+{
+  "name": "Lycoming O-320-D",
+  "preset": "lycoming-o-320-a",
+  "blurb": "160 hp higher-compression variant with a two-blade propeller and separate left and right outlets.",
+  "compression": 8.5,
+  "burnVar": 0.046,
+  "inertia": 2.1,
+  "steep": 1.02,
+  "propLevel": 0.68,
+  "mechLevel": 0.29,
+  "cyl": [
+    [0, 0, 0.54],
+    [180, 0, 0.39],
+    [360, 1, 0.56],
+    [540, 1, 0.41]
+  ],
+  "exhaust": [
+    [0.22, 0.053, 8100, 0.98],
+    [0.37, 0.11, 4200, 0.95],
+    [0.2, 0.05, 7700, 0.98]
+  ]
+}

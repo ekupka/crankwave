@@ -1,0 +1,27 @@
+{
+  "name": "B6.7 City Bus",
+  "preset": "cummins-b67-truck",
+  "blurb": "Cummins B6.7 in city bus tune. A lower governor and a shorter rear-engine exhaust.",
+  "idle": 720,
+  "redline": 2100,
+  "inertia": 1.95,
+  "boostBar": 1.47,
+  "spool": 1.38,
+  "whistle": 0.85,
+  "steep": 0.62,
+  "inLevel": 0.24,
+  "mechLevel": 0.46,
+  "gearWhine": 0.27,
+  "mass": 11500,
+  "vmax": 88,
+  "gears": 6,
+  "spread": 5.74,
+  "shiftTime": 0.29,
+  "pedalTime": 0.41,
+  "exhaust": [
+    [0.22, 0.066, 2700, 0.835],
+    [0.74, 0.092, 4800, 0.956],
+    [0.84, 0.234, 1780, 0.89],
+    [0.6, 0.088, 4300, 0.95]
+  ]
+}

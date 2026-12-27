@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 40" role="img" aria-label="Crankwave">
+  <path fill="#ff692d" transform="translate(5 0) skewX(-14)"
+        d="M2 15h5v10H2zM10 8h5v24h-5zM18 1h5v38h-5zM26 9h5v22h-5zM34 15h4.7v10h-4.7z"/>
+  <g fill="#faf9f6" fill-rule="evenodd" transform="translate(53 10) skewX(-14)">
+    <path d="M4 0H18V5H6V15H18V20H4L0 16V4Z"/>
+    <path transform="translate(20)" d="M0 0H16L19 3V11L16 14L20 20H13L9.5 14H6V20H0ZM6 5V9.5H13V5Z"/>
+    <path transform="translate(40)" d="M0 20L7 0H16L23 20H16.5L15.5 16.5H7L6 20ZM8.5 12H14L11.3 4Z"/>
+    <path transform="translate(64)" d="M0 0H6L14 11V0H20V20H14L6 9V20H0Z"/>
+    <path transform="translate(86)" d="M0 0H6V7.5H8L14 0H21L13 9.5L21 20H13.5L8 12.5H6V20H0Z"/>
+    <path transform="translate(107)" d="M0 0H6.3L9 13L12 0H18L21 13L23.7 0H30L24.5 20H17.8L15 9L12.2 20H5.5Z"/>
+    <path transform="translate(134)" d="M0 20L7 0H16L23 20H16.5L15.5 16.5H7L6 20ZM8.5 12H14L11.3 4Z"/>
+    <path transform="translate(153)" d="M0 0H6.5L11 14L15.5 0H22L15 20H7Z"/>
+    <path transform="translate(176)" d="M0 0H18V5H6V7.7H17V12.2H6V15H18V20H0Z"/>
+  </g>
+</svg>

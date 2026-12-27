@@ -1,0 +1,34 @@
+{
+  "name": "Boxer Four Turbo",
+  "blurb": "2.5 L, unequal headers, that off-beat rumble",
+  "litres": 2.5,
+  "boreStroke": 1.26,
+  "compression": 8.4,
+  "idle": 780,
+  "redline": 6900,
+  "inertia": 0.165,
+  "burnVar": 0.06,
+  "headerDia": 0.044,
+  "steep": 0.9,
+  "blown": "Turbo",
+  "boostBar": 1,
+  "spool": 0.9,
+  "bov": "BlowOff",
+  "crackle": 0.6,
+  "inLevel": 0.32,
+  "mass": 1450,
+  "vmax": 250,
+  "grip": 1.05,
+  "cyl": [
+    [0, 0, 0.5],
+    [180, 0, 0.58],
+    [360, 0, 1.35],
+    [540, 0, 1.48]
+  ],
+  "exhaust": [
+    [0.22, 0.055, 3500, 0.88],
+    [1.9, 0.076, 6500, 0.97],
+    [0.45, 0.165, 2600, 0.94],
+    [0.45, 0.076, 7000, 0.97]
+  ]
+}

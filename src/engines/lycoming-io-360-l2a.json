@@ -1,0 +1,13 @@
+{
+  "name": "Lycoming IO-360-L2A",
+  "preset": "lycoming-o-320-a",
+  "blurb": "Cessna 172SP Skyhawk, 180 hp injected opposed four with a direct-drive two-blade fixed-pitch propeller.",
+  "litres": 5.916,
+  "boreStroke": 1.17143,
+  "compression": 8.5,
+  "inertia": 2.15,
+  "burnVar": 0.04,
+  "steep": 1.02,
+  "propLevel": 0.68,
+  "vmax": 205
+}

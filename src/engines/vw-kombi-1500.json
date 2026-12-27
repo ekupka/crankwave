@@ -1,0 +1,42 @@
+{
+  "name": "VW Kombi 1500",
+  "preset": "vw-beetle-1200",
+  "blurb": "1969 Type 2 air-cooled flat-four with a heavier flywheel, lower gearing and a crosswise bus silencer.",
+  "litres": 1.493,
+  "boreStroke": 1.2029,
+  "compression": 7.5,
+  "idle": 800,
+  "redline": 4400,
+  "inertia": 0.21,
+  "breath": 0.84,
+  "burnVar": 0.062,
+  "headerDia": 0.034,
+  "steep": 0.78,
+  "runnerLen": 0.51,
+  "plenum": 1.35,
+  "exLevel": 0.5,
+  "inLevel": 0.3,
+  "mechLevel": 0.44,
+  "block": [920, 2140, 3810],
+  "bodyHz": 78,
+  "rattleHz": 78,
+  "panelHz": 53,
+  "shellHz": 119,
+  "tipHighpassHz": 65,
+  "mass": 1235,
+  "vmax": 105,
+  "spread": 4.27,
+  "shiftTime": 0.36,
+  "pedalTime": 0.29,
+  "cyl": [
+    [0, 0, 0.76],
+    [180, 0, 0.2],
+    [360, 0, 0.73],
+    [540, 0, 0.23]
+  ],
+  "exhaust": [
+    [0.25, 0.042, 6800, 0.97],
+    [0.64, 0.132, 2750, 0.925],
+    [0.34, 0.036, 6200, 0.96]
+  ]
+}

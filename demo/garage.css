@@ -1,0 +1,20 @@
+h1 { font-size:clamp(28px,4vw,44px); letter-spacing:-.04em; margin:0 }
+.row { flex-wrap:wrap; margin:32px 0 24px }
+input {
+    width:min(100%,340px); margin:0; padding:12px 16px; cursor:text; color:white;
+    background:var(--panel); border:1px solid var(--line); border-radius:8px; font:inherit;
+}
+ul { list-style:none; margin:0 0 20px; padding:0; border-top:1px solid var(--line) }
+li { display:grid; grid-template-columns:1fr auto auto auto; align-items:center; gap:6px 10px; padding:16px 0; border-bottom:1px solid var(--line) }
+strong { font-size:18px; letter-spacing:-.02em }
+li small { grid-area:2/1; line-height:1.5 }
+a { color:var(--orange) }
+li a { grid-row:1/3; padding:11px 20px; text-decoration:none; font-weight:600; border-radius:7px; background:var(--panel); color:white }
+li a[href^="drive"] { background:var(--orange); color:var(--page) }
+li a:hover { outline:1px solid white }
+@media(max-width:640px) {
+    input { width:100% }
+    li { grid-template-columns:auto auto 1fr }
+    strong,li small { grid-column:1/-1 }
+    li a { grid-row:3; margin-top:4px; padding-inline:14px; justify-self:start }
+}

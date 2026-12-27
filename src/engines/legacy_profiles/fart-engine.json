@@ -1,0 +1,33 @@
+{
+  "name": "Fart Engine",
+  "blurb": "100 cc natural gas single, one loose valve, no muffler",
+  "preset": "two-stroke-dirt-bike",
+  "litres": 0.1,
+  "boreStroke": 1,
+  "compression": 7,
+  "idle": 1500,
+  "redline": 8000,
+  "inertia": 0.006,
+  "burnVar": 0.25,
+  "burnDur": 60,
+  "flap": true,
+  "steep": 1,
+  "crackle": 0.4,
+  "inLevel": 0,
+  "mechLevel": 0,
+  "mass": 80,
+  "vmax": 40,
+  "gears": 3,
+  "spread": 3.4,
+  "shiftTime": 0.15,
+  "grip": 0.7,
+  "pedalTime": 0.1,
+  "block": [850, 1900, 3600],
+  "cyl": [
+    [0, 0, 0.05]
+  ],
+  "exhaust": [
+    [0.1, 0.034, 2600, 0.9],
+    [0.05, 0.045, 2600, 0.9]
+  ]
+}

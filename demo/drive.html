@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="mark.svg">
+<title>Crankwave Drive · Engine simulator</title>
+<link rel="stylesheet" href="simulator.css">
+<link rel="stylesheet" href="brand.css">
+<body>
+<header class="masthead">
+    <a class="brand" href="drive.html"><img src="crankwave.svg" alt="Crankwave" width="186" height="30"></a>
+    <nav aria-label="Crankwave">
+        <a href="drive.html" aria-current="page">Drive</a>
+        <a id="studioLink" href="./">Studio</a>
+        <a href="garage.html">Garage</a>
+        <a id="labLink" href="performance.html">Lab</a>
+    </nav>
+    <div class="audio-tools">
+        <button id="mute" aria-label="Mute" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path id="cross" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+        <input id="volume" type="range" aria-label="Volume" value="35">
+        <button id="settings" aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.3"/><path d="m10 2-.7 2.4L7 5.7l-2.4-.5-2 3.5 1.7 1.9v2.8l-1.7 1.9 2 3.5 2.4-.5 2.3 1.3L10 22h4l.7-2.4 2.3-1.3 2.4.5 2-3.5-1.7-1.9v-2.8l1.7-1.9-2-3.5-2.4.5-2.3-1.3L14 2Z"/></svg>
+        </button>
+    </div>
+</header>
+<main aria-label="Drive simulator">
+    <section id="picker" aria-label="Engine">
+        <button id="prev" aria-label="Previous engine" disabled><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div>
+            <label>
+                <span id="name">Loading engines…</span>
+                <svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>
+                <select id="engine" aria-label="Select engine" disabled></select>
+            </label>
+            <div id="specs"></div>
+        </div>
+        <button id="next" aria-label="Next engine" disabled><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    </section>
+    <section id="cluster" aria-label="Instruments">
+        <svg class="traces" aria-hidden="true" viewBox="0 0 1200 220" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="copper">
+                    <stop stop-color="#ff692d" stop-opacity="0"/>
+                    <stop offset=".5" stop-color="#ff692d"/>
+                    <stop offset="1" stop-color="#ff692d" stop-opacity=".2"/>
+                </linearGradient>
+                <g id="pulse" stroke="url(#copper)" fill="none"></g>
+            </defs>
+            <use href="#pulse"/>
+            <use href="#pulse" transform="translate(1200 0) scale(-1 1)"/>
+        </svg>
+        <div class="meter" id="brake">Brake <span>0%</span><div></div></div>
+        <svg id="dial" viewBox="-246 -246 492 406" role="img" aria-label="Speed, gear and engine speed">
+            <defs>
+                <radialGradient id="face" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="230">
+                    <stop offset="0" stop-color="#101113"/>
+                    <stop offset=".72" stop-color="#17191c"/>
+                    <stop offset=".94" stop-color="#242629"/>
+                    <stop offset="1" stop-color="#151619"/>
+                </radialGradient>
+            </defs>
+            <path fill="url(#face)" d="M-184 138A230 230 0 1 1 184 138L100 94H-100Z"/>
+            <path d="M-192 144A240 240 0 1 1 192 144" stroke="#393a3c" fill="none"/>
+            <g id="scale"></g>
+            <g id="needle"><path d="M-4-237h8L1-181h-2Z"/></g>
+            <rect x="-24" y="-107" width="48" height="44" rx="8" fill="#2c1e18" stroke="#784027"/>
+            <text id="gear" y="-73">N</text>
+            <text id="speed" y="29">0</text>
+            <text id="unit" y="58">km/h</text>
+            <path d="M-90 107H-53M53 107H90" stroke="#414246"/>
+            <text id="rpm" y="118">0</text>
+            <text y="141" class="small">RPM</text>
+        </svg>
+        <div class="meter" id="gas">Throttle <span>0%</span><div></div></div>
+    </section>
+    <div id="actions">
+        <div class="switch" role="group" aria-label="Transmission">
+            <button id="automatic" aria-pressed="true">Automatic</button>
+            <button id="manual" aria-pressed="false">Manual</button>
+        </div>
+        <button id="ignition" disabled>
+            <svg viewBox="0 0 24 24"><path d="M12 2v10M6 5.5a9 9 0 1 0 12 0"/></svg>
+            <span>Start engine</span>
+        </button>
+    </div>
+    <div id="status" role="status"></div>
+    <section id="controls" aria-label="Driving controls">
+        <div id="devices" role="group" aria-label="Show controls for">
+            <button id="keyboard" aria-pressed="true">
+                <svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15h8"/></svg>
+                Keyboard
+            </button>
+            <button id="controller" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><path d="M7 6h10q4 0 5 7l.5 3.5c.5 4-3 4-5 .5l-1.5-2H8l-1.5 2c-2 3.5-5.5 3.5-5-.5L2 13q1-7 5-7Z"/><path d="M5 11h4m-2-2v4m9-1h.1m2-2h.1"/></svg>
+                Controller
+            </button>
+        </div>
+        <div id="bindings"></div>
+    </section>
+</main>
+<dialog aria-labelledby="title">
+    <form method="dialog">
+        <h2 id="title">Settings</h2>
+        <button aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </form>
+    <label>Engine quality
+        <select id="quality" aria-describedby="qualityInfo" disabled>
+            <option value="full">Normal</option><option value="light">Light</option>
+        </select>
+    </label>
+    <p id="qualityInfo" role="status"></p>
+    <label>Listening position
+        <select id="mic"><option>Outside</option><option>Engine bay</option><option>Cabin</option></select>
+    </label>
+    <label>Speed unit
+        <select id="units"><option>km/h</option><option>mph</option></select>
+    </label>
+    <label>Clutch assist <input type="checkbox" id="assist" checked></label>
+    <p>Turn off to require the clutch for manual shifts.</p>
+</dialog>
+<script type="module" src="simulator.js"></script>
+</body>
+</html>

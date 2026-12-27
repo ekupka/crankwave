@@ -1,0 +1,30 @@
+{
+  "name": "Hot Hatch Four",
+  "blurb": "2.0 L naturally aspirated, 8400 rpm",
+  "litres": 2,
+  "compression": 11.5,
+  "idle": 850,
+  "redline": 8400,
+  "inertia": 0.105,
+  "breath": 1.15,
+  "evo": 124,
+  "evc": 378,
+  "ivo": 344,
+  "ivc": 598,
+  "crackle": 0.3,
+  "inLevel": 0.6,
+  "mass": 1250,
+  "vmax": 235,
+  "grip": 0.65,
+  "cyl": [
+    [0, 0, 0.6],
+    [180, 0, 0.64],
+    [360, 0, 0.62],
+    [540, 0, 0.66]
+  ],
+  "exhaust": [
+    [1.9, 0.06, 8000, 0.97],
+    [0.45, 0.15, 3000, 0.93],
+    [0.4, 0.056, 8000, 0.97]
+  ]
+}

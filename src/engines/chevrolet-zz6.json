@@ -1,0 +1,43 @@
+{
+  "name": "Chevrolet ZZ6 EFI",
+  "preset": "chevrolet-350-ho",
+  "blurb": "Fuel-injected 350 with long tube headers, a crossover and freer-flowing pipes.",
+  "compression": 9.72,
+  "idle": 810,
+  "redline": 5800,
+  "inertia": 0.29,
+  "breath": 1.14,
+  "evo": 116,
+  "evc": 385,
+  "ivo": 337,
+  "ivc": 601,
+  "burnVar": 0.037,
+  "headerDia": 0.046,
+  "crossAfter": 0,
+  "crossMix": 0.3,
+  "steep": 1.1,
+  "runnerLen": 0.3,
+  "crackle": 0.3,
+  "inLevel": 0.43,
+  "mechLevel": 0.17,
+  "vmax": 250,
+  "gears": 5,
+  "spread": 3.81,
+  "shiftTime": 0.19,
+  "cyl": [
+    [0, 0, 0.83],
+    [90, 1, 0.78],
+    [180, 1, 0.86],
+    [270, 0, 0.8],
+    [360, 1, 0.84],
+    [450, 0, 0.77],
+    [540, 0, 0.88],
+    [630, 1, 0.79]
+  ],
+  "exhaust": [
+    [1.07, 0.064, 9200, 0.98],
+    [0.62, 0.064, 8400, 0.97],
+    [0.4, 0.118, 4500, 0.95],
+    [0.74, 0.064, 8900, 0.98]
+  ]
+}

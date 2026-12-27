@@ -1,0 +1,42 @@
+{
+  "name": "crankwave",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Real-time engine sound synthesis for web games with WebAssembly and Web Audio",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "crankwave-assets": "./scripts/assets.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./src/*": "./src/*",
+    "./wasm/*": "./wasm/*"
+  },
+  "files": [
+    "scripts/assets.mjs",
+    "src",
+    "demo/mark.svg",
+    "demo/crankwave.svg",
+    "wasm/physics.wasm",
+    "wasm/light.wasm",
+    "wasm/light.bin",
+    "wasm/light-legacy.bin"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "calibrate": "node scripts/calibrate.mjs",
+    "test": "node scripts/calibrate.mjs --check && node test/profiles.mjs && node test/module.mjs && node test/engine.mjs && node scripts/compare-light.mjs --audio && npm run acoustics && npm run test:package",
+    "test:package": "node test/package.mjs",
+    "acoustics": "node scripts/acoustics.mjs",
+    "perf": "node scripts/perf.mjs",
+    "bench:light": "node scripts/compare-light.mjs"
+  }
+}

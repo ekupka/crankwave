@@ -1,0 +1,43 @@
+{
+  "name": "Flat-plane V8",
+  "blurb": "4.5 L exotic, 9000 rpm scream",
+  "litres": 4.5,
+  "boreStroke": 1.16,
+  "compression": 12.3,
+  "idle": 950,
+  "redline": 9000,
+  "inertia": 0.17,
+  "breath": 1.2,
+  "evo": 122,
+  "evc": 380,
+  "ivo": 340,
+  "ivc": 600,
+  "headerDia": 0.044,
+  "crossAfter": 0,
+  "crossMix": 0.25,
+  "steep": 1.15,
+  "runnerLen": 0.24,
+  "crackle": 0.45,
+  "inLevel": 0.42,
+  "mass": 1450,
+  "vmax": 325,
+  "gears": 7,
+  "shiftTime": 0.08,
+  "grip": 0.95,
+  "pedalTime": 0.16,
+  "cyl": [
+    [0, 0, 0.62],
+    [90, 1, 0.624],
+    [180, 0, 0.628],
+    [270, 1, 0.618],
+    [360, 0, 0.622],
+    [450, 1, 0.63],
+    [540, 0, 0.625],
+    [630, 1, 0.619]
+  ],
+  "exhaust": [
+    [0.85, 0.064, 11000, 0.98],
+    [0.3, 0.115, 5500, 0.95],
+    [0.45, 0.058, 11000, 0.98]
+  ]
+}

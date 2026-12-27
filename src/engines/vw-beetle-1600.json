@@ -1,0 +1,28 @@
+{
+  "name": "VW Beetle 1600",
+  "preset": "vw-beetle-1200",
+  "blurb": "Larger Type 1 flat-four with a wider exhaust and more intake flow.",
+  "litres": 1.584,
+  "boreStroke": 1.2391,
+  "compression": 7.5,
+  "idle": 850,
+  "redline": 4600,
+  "inertia": 0.19,
+  "breath": 0.87,
+  "burnVar": 0.055,
+  "headerDia": 0.035,
+  "steep": 0.83,
+  "runnerLen": 0.48,
+  "plenum": 1.45,
+  "inLevel": 0.34,
+  "mechLevel": 0.41,
+  "bodyHz": 84,
+  "rattleHz": 84,
+  "mass": 920,
+  "vmax": 135,
+  "exhaust": [
+    [0.26, 0.043, 7000, 0.97],
+    [0.56, 0.125, 3300, 0.94],
+    [0.28, 0.037, 6600, 0.96]
+  ]
+}

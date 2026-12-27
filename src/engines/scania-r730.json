@@ -1,0 +1,17 @@
+{
+  "name": "Scania R730 V8 Diesel",
+  "preset": "scania-v8-open-pipe",
+  "blurb": "16.4 L turbo-diesel V8 with a muffled road exhaust. The 2010 R730 was rated at 537 kW and 3,500 Nm.",
+  "crossMix": 0.8,
+  "whistle": 0.75,
+  "exLevel": 0.6,
+  "exNoise": 0.76,
+  "idle": 560,
+  "bodyHz": 56,
+  "panelHz": 28,
+  "exhaust": [
+    [0.65, 0.102, 3900, 0.88],
+    [0.78, 0.26, 1800, 0.72],
+    [0.85, 0.102, 3200, 0.9]
+  ]
+}
