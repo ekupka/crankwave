@@ -64,6 +64,13 @@ In **Settings → Engine quality**, **Normal** runs the full simulation.
 to supply RPM. You can switch while driving and keep your speed and gear.
 Switching back to Normal restores your listening position.
 
+In Normal, try a gentle upshift in the Kombi, then accelerate hard in the
+Ferrari 458. The Kombi lifts off the throttle and eases the clutch back in
+as the revs fall. The Ferrari keeps the throttle open, cuts ignition briefly
+and brings the spark timing back over the next few firings. On downshifts,
+the drivetrain blips the throttle to match the lower gear before taking up
+the load. Games using `drivetrain: true` get the same behavior.
+
 ### Compare renderers
 
 Open **Lab** from Drive or Studio to test the selected profile at its stock
@@ -84,7 +91,10 @@ npm start
 ```
 
 Open the printed Drive or Studio URL on the phone using the same Wi-Fi. In Drive,
-hold **Throttle** to accelerate. In Studio, pick an engine, then
+press **Throttle** to start at 25%. Slide up to accelerate harder or down to ease
+off. A 36-pixel slide up reaches full throttle. Hold still to maintain pressure
+and lift to coast. You can use the brake, clutch or shifter with another finger.
+The same gesture works with a mouse. In Studio, pick an engine, then
 tap Start engine or hold Gas to rev. Tap + to engage first gear or Auto for
 automatic shifting. Release Gas to coast.
 

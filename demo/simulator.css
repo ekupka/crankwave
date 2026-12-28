@@ -12,7 +12,7 @@ button {
 button:disabled { opacity:.55; cursor:wait }
 button:hover { color:white; background-color:#ffffff0a }
 :focus-visible, #picker label:focus-within { outline:2px solid var(--accent); outline-offset:3px }
-button svg,label svg {
+button svg,label svg,.hint svg {
     width:21px; height:21px; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round;
     stroke-linecap:round; fill:none; flex-shrink:0;
 }
@@ -58,32 +58,102 @@ main { display:flex; flex-direction:column; align-items:center; padding:clamp(26
 }
 #brake { --tint:#ff5047 }
 #gas { --tint:var(--accent) }
-#actions,.switch,#devices,#bindings { display:flex; align-items:center; justify-content:center }
-#actions { gap:16px }
-.switch { padding:4px; background:#111215; border:1px solid #303237; border-radius:13px }
-.switch button { color:var(--dim); width:118px; min-height:44px }
+#status { min-height:20px; color:#c5c7cf; font-size:14px; text-align:center }
+#controls { width:min(100%,840px); margin-top:8px; user-select:none; -webkit-user-select:none }
+#devices { display:flex; align-items:center; gap:6px; margin-bottom:12px }
+#devices h2 { color:#c4c6cc; font:600 13px var(--mono); text-transform:uppercase; letter-spacing:.14em }
+#devices::before { content:""; order:1; height:1px; flex:1; background:var(--line); margin:0 10px }
+#devices button { order:2; color:var(--dim); padding:0 12px; gap:7px; font-size:13px; min-height:38px }
+#devices [aria-pressed=true] { background:#2b2d32; color:white }
+#devices [aria-pressed=true] svg { color:var(--accent) }
+#bindings {
+    display:grid; grid-template-columns:1fr 1.1fr 1fr; grid-template-areas:"brake actions gas" "shifter shifter shifter";
+    column-gap:16px;
+}
+#actions { grid-area:actions; display:grid; gap:12px; grid-template-rows:1fr 1fr }
+.switch { display:flex; align-items:stretch; padding:4px; background:#111215; border:1px solid #383a40; border-radius:14px }
+.switch button { color:var(--dim); flex:1; font-size:14px }
+.switch [data-action=mode] { flex:none; min-width:38px }
 .switch [aria-pressed=true] {
-    background:linear-gradient(#323439,#282a2e); color:white; box-shadow:inset 0 1px 1px #ffffff1a,0 2px 6px #0005;
+    background:linear-gradient(#34363b,#282a2e); color:white; box-shadow:inset 0 1px 1px #ffffff1a,0 2px 6px #0005;
 }
 #ignition {
-    height:54px; width:208px; border-radius:13px; background:linear-gradient(#ff8147,var(--orange));
+    border-radius:14px; background:linear-gradient(#ff8147,var(--orange)); padding:0 12px;
     color:#1a0b04; box-shadow:inset 0 1px 1px #ffffff60,0 4px 26px #ff64221f; font-size:16px; font-weight:700;
 }
 #ignition svg { stroke-width:2.3 }
+#ignition kbd { margin-left:8px }
+#ignition:not(.running) kbd { background:#ffffff25; color:inherit; border-color:#7b310d80 }
 #ignition.running { color:var(--accent); background:#2b1c17; border:1px solid #894228; box-shadow:none }
 #ignition:hover { filter:brightness(1.12) }
-#status { min-height:20px; margin:14px auto 0; color:#b8bbc3; text-align:center; font-size:14px }
-#controls { width:min(100%,1020px); margin-top:clamp(8px,1.5svh,40px); border-top:1px solid var(--line); padding-top:16px }
-#devices { gap:20px }
-#devices button { color:#898d95; font-size:14px; font-weight:500; border-radius:0; padding:0 3px 5px; border-bottom:2px solid transparent }
-#devices [aria-pressed=true] { color:white; border-color:var(--accent) }
-#bindings { gap:clamp(14px,3vw,44px); margin-top:16px; flex-wrap:wrap; user-select:none }
-#bindings button { color:#c1c4ca; font-size:14px; font-weight:500; touch-action:none; -webkit-touch-callout:none }
 kbd {
-    min-width:32px; padding:0 7px; text-align:center; border:1px solid #414348; border-bottom-width:3px;
-    background:linear-gradient(#292b30,#202226); color:#fff; border-radius:7px; font:600 14px/28px "Segoe UI",system-ui,sans-serif;
+    min-width:28px; padding:0 5px; border:1px solid #51545c; border-bottom-width:3px;
+    background:linear-gradient(#373a41,#25272d); color:#fafafa; border-radius:6px; font:600 14px/22px var(--mono);
 }
-#bindings .active kbd { border-color:var(--accent); background:#492714; color:#ff9e72 }
+#bindings :is(.active,button:active) kbd { border-color:var(--accent); background:#492714; color:#ff9e72; transform:translateY(2px) }
+#shifter:not([hidden]) {
+    grid-area:shifter; display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:12px;
+}
+#shifter b { font:600 20px var(--mono); color:var(--accent) }
+.pedal,#shifter button {
+    background:linear-gradient(160deg,#282b31,#191b1f 85%); border:1px solid #40434a;
+    box-shadow:inset 0 1px #ffffff0d,0 3px 6px #0002; border-radius:15px; min-height:54px;
+    touch-action:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+}
+.pedal {
+    --pressure:0; display:grid; grid-template-columns:1fr auto; grid-template-rows:1fr 1fr;
+    height:136px; gap:10px; padding:12px clamp(14px,2vw,26px); font-size:18px; font-weight:600; text-align:center;
+}
+.pedal span { display:flex; align-items:center }
+.caption { gap:10px; align-self:end }
+.hint { gap:5px; align-self:start; color:#bfc2ca; font-size:14px; font-weight:500 }
+.hint svg { width:17px; height:17px }
+.footwell {
+    position:relative; grid-area:1/2/3/3; height:100%; width:86px; justify-content:center;
+    background:linear-gradient(#0b0c0e,#191b1f); border-radius:12px;
+    box-shadow:inset 0 3px 7px #0009,0 1px #ffffff1a;
+}
+.plate {
+    position:relative; width:66px; height:52%; border-radius:8px;
+    background:linear-gradient(120deg,#b4bac3,#e7e9ec 32%,#939aa6 88%); border:1px solid #f8fbff8a;
+    box-shadow:inset 0 -2px 1px #0003,0 4px #565b65,0 7px 6px #000b;
+    transform:perspective(180px) translateY(calc(4px * var(--pressure))) rotateX(calc(12deg + 20deg * var(--pressure)));
+    transition:transform .12s;
+}
+.plate::before {
+    content:""; position:absolute; inset:15% 12%; border-radius:3px;
+    background:repeating-linear-gradient(#16171b,#303239 14%,transparent 15% 28%);
+}
+[data-action=brake] { grid-area:brake; --accent:#ff6258 }
+[data-action=gas] { grid-area:gas; cursor:ns-resize }
+[data-action=gas] .hint { color:#ff9869 }
+[data-action=gas] .footwell { width:68px }
+[data-action=gas] .footwell::before {
+    content:""; position:absolute; left:-12px; width:6px; height:80%;
+    background:repeating-linear-gradient(to top,#73767e 0 2px,transparent 2px 10px);
+}
+[data-action=gas] .plate {
+    width:42px; height:65%; border-color:#ffb57f;
+    background:linear-gradient(120deg,#ff9958,#ff7838 45%,#df4b0b); box-shadow:inset 0 -2px 1px #0003,0 4px #993d16,0 7px 6px #000b;
+    transform:translateY(calc(16% - 34% * var(--pressure))) perspective(180px) rotateX(calc(12deg - 12deg * var(--pressure)));
+}
+[data-action=gas] .plate::before {
+    inset:12% 20%; background:repeating-linear-gradient(to right,#351b11,#602508 20%,transparent 21% 40%);
+}
+[data-action=gas] .footwell::after {
+    content:""; position:absolute; left:-15px; width:12px; height:3px; bottom:calc(10% + 78% * var(--pressure));
+    background:var(--accent); border-radius:2px; box-shadow:0 0 7px #ff682c99;
+}
+@media(hover:hover) {
+    .pedal:hover,#shifter button:hover { border-color:#777a81 }
+}
+#shifter button.active,.pedal.active {
+    border-color:var(--accent); background:linear-gradient(145deg,#39271f,#1b1b1e); color:white;
+}
+.pedal.active .plate { transition:none }
+@media(prefers-reduced-motion:reduce) {
+    .plate { transition:none }
+}
 dialog { border:1px solid #37393e; background:#191b1f; color:white; border-radius:18px; padding:22px 26px 28px; width:min(410px,92%) }
 dialog::backdrop { background:#000a; backdrop-filter:blur(6px) }
 form,dialog label { display:flex; align-items:center; justify-content:space-between; gap:10px }
@@ -96,49 +166,124 @@ dialog select:disabled { opacity:.6; cursor:default }
 #qualityName { color:#ff925f }
 dialog input { width:20px; height:20px }
 p { color:var(--dim); margin:-6px 0 0; font-size:13px }
-@media(max-height:900px) {
-    main { padding-top:24px }
-    #cluster { margin:2.5svh auto 3svh; grid-template-columns:1fr min(54%,calc(100svh - 371px)) 1fr }
-    #controls { margin-top:10px; padding-top:12px }
-    #bindings { margin-top:10px }
+@media(max-height:960px) {
+    main { padding:20px 0 12px }
+    #cluster { margin:14px auto 6px; grid-template-columns:1fr min(54%,max(265px,100svh - 410px)) 1fr }
 }
-@media(max-height:740px) {
-    #cluster { margin:14px auto 16px; grid-template-columns:1fr min(54%,max(300px,49svh)) 1fr }
+@media(max-width:900px) {
+    #bindings,#shifter:not([hidden]) { column-gap:10px }
+    .pedal { padding:12px; gap:8px; font-size:16px }
+    .caption { gap:6px }
 }
-@media(max-width:800px) {
+@media(max-width:800px), (max-height:550px) {
     .traces { display:none }
-    main { padding-top:6px }
+    main { padding:6px 0 max(12px,env(safe-area-inset-bottom)) }
     #volume { width:clamp(40px,15vw,90px); margin-right:8px }
     #picker { gap:12px; width:100%; max-width:470px }
     #picker label { font-size:clamp(18px,5vw,25px); gap:3px }
     #specs { font-size:10px; gap:6px; letter-spacing:.04em }
     #specs span+span:before { margin-right:6px }
-    #cluster { grid-template-columns:1fr 1fr; max-width:460px; margin:20px auto 26px }
-    #dial { grid-area:1/1/2/3; width:min(100%,max(265px,44svh)) }
+    #cluster { grid-template-columns:1fr 1fr; max-width:460px; margin:14px auto 0 }
+    #dial { grid-area:1/1/2/3; width:min(100%,clamp(216px,100svh - 510px,380px)) }
+    main:has(#manual[aria-pressed=true]) #dial { width:min(100%,clamp(180px,100svh - 540px,380px)) }
     .meter { margin-top:12px; width:88%; font-size:11px }
     .meter div { height:11px; margin-top:6px }
-    #actions { width:min(100%,450px); gap:10px }
-    .switch { flex:1.3 }
-    .switch button { width:50%; font-size:13px; min-height:38px }
-    #ignition { flex:1; font-size:14px; gap:5px; height:48px }
+    #status { font-size:12px; min-height:18px; margin-top:6px }
+    #controls { width:min(100%,480px); margin-top:0 }
+    #devices { margin-bottom:8px; gap:2px }
+    #devices h2 { font-size:12px }
+    #devices button { font-size:12px; padding:0 8px; gap:5px; min-height:40px }
+    #devices svg { width:18px }
+    #bindings { grid-template-columns:1fr 1fr; grid-template-areas:"actions actions" "shifter shifter" "brake gas" }
+    #actions { display:flex; gap:8px; margin-bottom:10px }
+    .switch { flex:1.25; padding:3px }
+    .switch button { font-size:13px; padding:0 5px }
+    .switch [data-action=mode] { min-width:32px; padding:0 }
+    #ignition { flex:1; font-size:14px; gap:6px; height:50px; padding:0 5px }
     #ignition svg { width:17px }
-    #bindings { gap:8px 16px }
-    #bindings:not(:has([data-action=clutch])) { display:grid; grid-template-columns:auto auto; column-gap:32px }
-    #bindings:not(:has([data-action=clutch])) button { justify-content:flex-start }
-    #bindings button { font-size:13px; gap:6px }
-    #controls { padding-top:10px; margin-top:10px }
+    #ignition kbd { margin:0 }
+    kbd { min-width:24px; font-size:12px; line-height:20px; padding:0 4px }
+    #shifter:not([hidden]) { margin:0 0 10px; gap:6px }
+    #shifter button { min-height:46px; border-radius:11px; font-size:13px; gap:5px }
+    #shifter b { display:none }
+    .pedal { height:clamp(122px,18svh,164px); grid-template-rows:auto 1fr; padding:10px 14px 12px; gap:8px }
+    .caption { grid-column:1/3; justify-content:space-between }
+    .footwell { grid-area:2/2; width:74px }
+    .plate { width:56px; height:62%; max-height:58px }
+    [data-action=gas] .footwell { width:62px }
+    [data-action=gas] .plate { max-height:none }
+    .hint { align-self:center; flex-direction:column; font-size:13px }
+    .hint svg { width:21px; height:21px }
 }
-@media(max-width:380px) {
+@media(max-width:380px), (max-height:550px) and (max-width:780px) {
     #actions { gap:6px }
-    .switch button,#ignition { font-size:12px }
+    .switch button,#ignition,#shifter button { font-size:12px }
+    .switch button { padding:0 2px }
+    #ignition svg { display:none }
     #picker { gap:6px }
     #specs { flex-wrap:wrap }
+    .pedal { padding:10px; gap:6px }
+    #devices::before { margin:0 4px }
 }
-@media(max-width:800px) and (max-height:780px) {
-    #cluster { margin:10px auto 16px }
-    #dial { width:min(100%,max(232px,40svh)) }
-    #status:empty { display:none }
-    #controls { margin-top:15px; padding-top:4px }
-    #bindings { margin-top:5px; row-gap:4px }
-    main { padding-bottom:8px }
+@media(max-width:350px) {
+    #specs { font-size:9px; gap:4px }
+    #specs span+span:before { margin-right:4px }
+    #shifter button { gap:2px; font-size:11px }
+    .pedal { padding:8px }
+    .hint { font-size:12px }
+    [data-action=gas] .footwell { width:54px }
+}
+@media(max-width:800px) and (max-height:740px) {
+    #cluster { margin-top:6px }
+    #status { min-height:16px; margin-top:3px }
+    #devices { margin-bottom:4px }
+    #actions,#shifter:not([hidden]) { margin-bottom:6px }
+    #dial { width:min(100%,clamp(182px,100svh - 470px,265px)) }
+    main:has(#manual[aria-pressed=true]) #dial { width:min(100%,clamp(162px,100svh - 496px,242px)) }
+}
+@media(max-width:800px) and (max-height:660px) {
+    body .masthead { padding-top:0 }
+    body .masthead nav { height:36px }
+    main { padding-block:2px }
+    #cluster { margin:2px 0 0 }
+    .meter { margin-top:4px }
+    .meter div { margin-top:2px; height:8px }
+    .pedal { height:110px; padding-block:6px }
+    #shifter button,#ignition { min-height:44px; height:44px }
+    .switch button { min-height:36px }
+}
+@media(max-width:567px) and (max-height:600px) {
+    #picker label { font-size:16px }
+    #specs { margin-top:4px }
+    main:has(#manual[aria-pressed=true]) #dial { width:148px }
+}
+/* Keep the dial visible while both thumbs are on the pedals in landscape. */
+@media(min-width:568px) and (max-height:550px) {
+    body .masthead { grid-template-columns:1fr auto 1fr; padding:0; margin-bottom:0; min-height:48px }
+    body .masthead nav { grid-area:auto; height:auto; font-size:13px; gap:1vw }
+    .masthead .brand img { width:clamp(110px,17vw,155px) }
+    #volume { width:8vw; margin:0 }
+    main {
+        display:grid; grid-template-columns:1fr min(57%,480px); column-gap:2vw;
+        grid-template-rows:auto 1fr auto; padding:6px 0; min-height:calc(100svh - 48px);
+    }
+    #controls { grid-area:1/2/4/3 }
+    #picker { gap:4px }
+    #picker label { font-size:clamp(15px,2vw,20px) }
+    #specs { flex-wrap:wrap; margin-top:4px; gap:3px; font-size:9px }
+    #specs span+span:before { margin-right:3px }
+    #cluster { margin:4px auto }
+    main #cluster #dial { width:min(100%,clamp(150px,100svh - 177px,340px)) }
+    .meter { width:94%; margin-top:4px; font-size:10px }
+    #devices { margin-bottom:4px }
+    #status { margin:0 }
+    .pedal { height:clamp(108px,100svh - 262px,166px) }
+    #actions,#shifter:not([hidden]) { margin-bottom:6px }
+}
+@media(min-width:568px) and (max-height:360px) {
+    main { padding:2px 0 }
+    #devices { margin:0 }
+    #devices button { min-height:36px }
+    #shifter button,#ignition { min-height:44px; height:44px }
+    .switch button { min-height:36px }
 }

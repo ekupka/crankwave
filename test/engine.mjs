@@ -6,7 +6,7 @@ import {loadProfiles} from '../scripts/profiles.mjs';
 import {spectrum} from '../scripts/welch.mjs';
 import {AutoDrive, LightDrive} from '../demo/drive.js';
 import {stageShares, summarize} from '../demo/profiling.js';
-import {Controls, keys, readPad} from '../demo/controls.js';
+import {Controls, keys, readPad, slideThrottle} from '../demo/controls.js';
 import {createCompatNode} from '../demo/compat.js';
 
 const load = file => new WebAssembly.Module(readFileSync(new URL('../wasm/' + file, import.meta.url)));
@@ -159,6 +159,31 @@ for (const change of [{}, {revision: 1, tuning}, {driving: true, kmh: 0, gear: 0
 live.port.onmessage({data: null});
 assert.equal(live.process([], [stereo]), false);
 
+// Reversing a short slide works even after dragging beyond the pedal stops.
+{
+    const driver = new Controls();
+    driver.automatic = false;
+    assert.deepEqual(driver.set(1, {gas:.25}), ['gas']);
+    driver.set(2, {clutch:1});
+    const move = dy => driver.set(1, {gas:slideThrottle(driver.pedals.gas, dy)});
+    assert.deepEqual(move(-12), []);
+    assert.equal(driver.pedals.gas, .5);
+    move(-100);
+    assert.equal(driver.pedals.gas, 1);
+    move(6);
+    assert.equal(driver.pedals.gas, .875);
+    move(100);
+    assert.equal(driver.pedals.gas, 0);
+    move(-6);
+    assert.equal(driver.pedals.gas, .125);
+    driver.set('KeyW', {gas:1});
+    driver.set('KeyW', {});
+    assert.equal(driver.pedals.gas, .125);
+    driver.set(1, {});
+    assert.equal(driver.pedals.gas, 0);
+    assert.equal(driver.pedals.clutch, 1);
+}
+
 // Drive the same worklet as the interactive dashboard, including a clutch-in
 // launch, an assisted shift, an automatic upshift and a full stop.
 {
@@ -221,6 +246,67 @@ assert.equal(live.process([], [stereo]), false);
     assert(dash[1] < 2);
     writeFileSync('wav/drive.wav', wav);
 }
+
+// Normal: sample the manual gearbox every 10 ms. RPM per km/h tracks the
+// engaged ratio even when the car gains speed during a shift.
+function rollingShift(key) {
+    const id = presets.findIndex(p => p.key === key);
+    const {top, spread, redline} = presets[id];
+    const {engine, dash} = new PhysicsEngine(physics, id);
+    const firstLimit = top / spread;
+    function advance(ticks) {
+        for (let i = 0; i < ticks; ++i) engine.render(480);
+        engine.telemetry();
+        assert(dash.every(Number.isFinite) && dash[1] > 0, key);
+        return dash[0] / dash[1];
+    }
+    engine.engage(.7 * redline, .7 * firstLimit, 1);
+    engine.controls(0, .15, 0, 0, 0, 0);
+    const first = advance(20);
+    const pressure = dash[3];
+    assert.equal(dash[2], 1, key);
+    engine.shift(1);
+    let ticks = 0;
+    while (dash[2] === 1 && ticks < 100) {
+        advance(1);
+        ++ticks;
+    }
+    assert.equal(dash[2], 2, key);
+    // On a gentle Kombi shift, selecting second leaves the engine unloaded
+    // for a moment. It should still be losing revs as the clutch takes up.
+    const during = advance(20), unloaded = dash[3];
+    const second = advance(80);
+    if (key === 'vw-kombi-1500') {
+        assert(during > second * 1.12 && during < first, 'progressive clutch take-up');
+        assert(unloaded < pressure * .65 && dash[3] > 2 * unloaded, 'lift and power recovery');
+    }
+    assert(second < .9 * first, key + ' upshift');
+    engine.shift(-1);
+    assert(advance(10) > 1.06 * second, key + ' rev-matching blip');
+    assert(Math.abs(advance(100) / first - 1) < .08, key + ' downshift');
+    assert.equal(dash[2], 1, key);
+
+    engine.controls(0, 1, 0, 1, 0, 0);
+    advance(15);
+    const speed = dash[1];
+    engine.shift(1);
+    assert(advance(100) > 1.25 * second && dash[1] <= speed * 1.02, key + ' clutch held');
+    assert.equal(dash[2], 2, key);
+
+    const fast = 1.15 * firstLimit;
+    engine.engage(fast * second, fast, 2);
+    engine.controls(0, .15, 0, 0, 0, 0);
+    advance(20);
+    assert(dash[1] > firstLimit && dash[0] < redline, key);
+    engine.shift(-1);
+    for (let i = 0; i < 100; ++i) {
+        advance(1);
+        assert.equal(dash[2], 2, key + ' over-rev protection');
+    }
+    return ticks;
+}
+assert(rollingShift('vw-kombi-1500') > 1.5 * rollingShift('ferrari-458-italia'),
+    'classic upshift should take longer than a quick shift');
 
 // Light uses external RPM. Replay a launch and shift with the same controls as Drive.
 {

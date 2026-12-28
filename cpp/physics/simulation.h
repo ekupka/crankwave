@@ -282,8 +282,9 @@ private:
     bool   holdRpm = false;
     // gearbox and clutch
     int    gear = 0, shiftFrom = 0, shiftTo = 0, queued = 0;
-    bool   shifting = false, swapped = false, quick = false, locked = false, automatic = false, launchHold = false;
+    bool   shifting = false, swapped = false, locked = false, automatic = false, launchHold = false;
     double shiftT = 0, bite = 1, twist = 0, shaftT = 0, autoWait = 0, userHold = 0, matchedT = 0;
+    double shiftLoad = 0, shiftPedal = 0, shiftRetard = 0;
     // car
     double vel = 0, accel = 0, wheel = 0, slip = 0, tyreF = 0, gTop = 1, tcCut = 0, tcHeld = 0, showT = 0;
     bool   tcOn = true;
@@ -529,12 +530,14 @@ private:
     // ---- gearbox: what the driver's hand, foot and the gearbox do during a shift ----------
     void beginShift(int to) {
         shiftFrom = gear; shiftTo = to; shifting = true; swapped = false; shiftT = matchedT = 0;
-        quick = spec.shiftTime < 0.1 && gear > 0 && to > gear;
+        // The shaft is unloaded by the time the selector reaches the new gear.
+        shiftLoad = clampd(std::fabs(shaftT) / peakTorque, 0, 1);
+        shiftPedal = pedal;
         if (gear == 0) { bite = 0; locked = false; }
     }
     void swapGear() {
         gear = shiftTo; swapped = true; twist = 0;
-        clunk = 6.0 + 9.0 * clampd(std::fabs(shaftT) / peakTorque, 0, 1);              // dogs / synchros engaging
+        clunk = 6.0 + 5.0 * shiftLoad;                                         // dogs / synchros engaging
     }
     void finishShift() {
         shifting = false; autoWait = std::max(0.30, userHold); userHold = 0;
@@ -542,7 +545,7 @@ private:
     }
     void gearbox() {
         alpha += ((omega - lastOmega) / DT - alpha) * DT * 70; lastOmega = omega;          // crank acceleration
-        want = pedal; cutSpark = false;
+        want = pedal; cutSpark = false; shiftRetard = 0;
         double biteTo = 1, open = 0.045, close = 0.12;
         launchHold = spec.crackle >= 0.3 && !spec.diesel && ignition && gear == 1 && !shifting
                      && brake > 0.35 && pedal > 0.75 && vel < 0.7;
@@ -551,29 +554,52 @@ private:
             shiftT += DT;
             const double S = spec.shiftTime, idleW = spec.idle * 2 * PI / 60, redW = spec.redline * 2 * PI / 60;
             const double wt = std::max(wheel * ratio(shiftTo), idleW);                     // crank speed the new gear needs
+            const bool up = shiftTo > shiftFrom && shiftFrom > 0;
             if (shiftTo == 0) {                                                            // out of gear
                 biteTo = 0; open = 0.025;
                 if (bite < 0.05 || gear == 0) { swapGear(); bite = 1; locked = false; finishShift(); }
-            } else if (quick) {                                                            // sequential / dual clutch, foot stays down
-                cutSpark = !(swapped && omega < wt * 1.05) && shiftT < S * 1.2 + 0.15;
-                open = S * 0.3; close = S * 0.6;
+            } else if (up && S < 0.1) {                                                    // sequential / dual clutch, foot stays down
+                // Restore firing once, then advance the first few burns back to
+                // normal timing. Shaft oscillations mustn't trigger a second cut.
+                if (matchedT > 0 || (swapped && omega < wt * 1.05) || shiftT >= S * 1.2 + 0.15)
+                    matchedT += DT;
+                cutSpark = matchedT == 0;
+                shiftRetard = 24 * (1 - smooth01(matchedT / (0.6 * S)));
+                open = S * 0.3; close = S * 0.85;
                 biteTo = swapped ? 1 : 0;
                 if (!swapped && bite < 0.1 && shiftT > S * 0.5) { swapGear(); locked = true; }
-                if (swapped && bite > 0.99 && !cutSpark) finishShift();
-            } else if (shiftTo > shiftFrom && shiftFrom > 0) {                              // foot lifts, clutch, lever, clutch, foot down
-                want = swapped ? pedal * smooth01((bite - 0.25) / 0.6) : 0;
-                biteTo = swapped || shiftT < 0.03 ? 1 : 0;
-                close = S * 0.8;
-                if (!swapped && bite < 0.05 && shiftT > S * 0.6) { swapGear(); locked = wt > idleW * 1.1; }
+                if (swapped && bite > 0.99 && matchedT >= 0.6 * S) finishShift();
+            } else if (up) {
+                // Unload the old gear before opening the clutch. A light foot
+                // takes longer over the lever than a full-power shift.
+                const double duration = S * (1 + 0.25 * (1 - shiftPedal));
+                const double lift = std::min(0.22 * duration, 0.35 * spec.pedalTime);
+                open = std::min(0.065, 0.30 * duration);
+                biteTo = swapped || shiftT < lift * 0.7 ? 1 : 0;
+                if (!swapped && bite < 0.05 && shiftT > duration * 0.75) {
+                    swapGear(); locked = wt > idleW * 1.1;
+                }
+                // Spend longer on the friction point while the flywheel is
+                // outrunning the new gear. The shaft spring takes up the rest.
+                const double slipSpeed = smooth01((omega - wt) / (0.18 * redW));
+                close = duration * (1.05 + 0.50 * slipSpeed);
+                want = pedal * (swapped ? smooth01((bite - 0.23) / 0.77) : 1 - smooth01(shiftT / lift));
                 if (swapped && bite > 0.99) finishShift();
             } else {                                                                       // down: blip the gas to match revs
                 if (!swapped && bite < 0.05 && shiftT > S * 0.5) { swapGear(); locked = wt > idleW * 1.1; bite = 0; }
                 const double ahead = omega + alpha * 0.050;                                 // where the revs are heading
-                if (std::fabs(omega - wt) < 0.030 * redW) matchedT += DT;
-                const bool ready = swapped && (matchedT > 0.012 || shiftT > S + 0.50);
-                biteTo = ready ? 1 : 0; close = 0.10;
+                // A match before selection can be stale, especially under braking.
+                // Once the clutch starts closing, let it absorb the residual error.
+                if (shiftFrom == 0 || swapped) {
+                    if (std::fabs(omega - wt) < 0.030 * redW) matchedT += DT;
+                    else if (shiftFrom) matchedT = 0;
+                }
+                const bool ready = swapped && (bite > 0 || matchedT > 0.012 || shiftT > S + 0.50);
+                biteTo = ready ? 1 : 0;
+                close = shiftFrom ? 0.07 + 0.35 * S : 0.10;
                 const double blip = clampd(9.0 * (wt * 1.01 - ahead) / redW + 0.05, 0, 0.95);
-                want = ready ? std::max(pedal * smooth01((bite - 0.2) / 0.6), blip * (1 - bite) * 0.4) : blip;
+                want = ready ? std::max(pedal * smooth01((bite - 0.2) / 0.6), blip * (1 - bite) * 0.4)
+                             : blip * smooth01(1 - bite);
                 if (ready && bite > 0.99) finishShift();
             }
         } else if (automatic) automaticShifts();
@@ -700,7 +726,7 @@ private:
         c.Q = c.mf * fuelMix * clampd(eff, 0.1, 1.25) * c.bore.trim * idleSpark;
         double adv = 9 + 17 * n + 6 * (1 - clampd(pPlenum / PATM, 0, 1)) - 6 * dil;
         if (spec.boostBar > 0) adv -= 5 * boost / (spec.boostBar * 1e5);
-        c.burnStart = -adv + late;
+        c.burnStart = -adv + late + shiftRetard;
         c.burnDur = spec.burnDur * (1 + 0.55 * dil) * (1 + 0.08 * steady * c.bore.cycleRng.gauss());
         c.bore.varyTiming(spec.burnVar * steady, c.burnStart, c.burnDur);
         c.burning = true; c.xb = 0;

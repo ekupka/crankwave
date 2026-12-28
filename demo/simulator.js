@@ -1,12 +1,13 @@
 import {createNode, loadLibrary, loadWorklet} from '../src/loader.js';
 import {createCompatNode} from './compat.js';
 import {LightDrive} from './drive.js';
-import {bindings, Controls, keys, readPad} from './controls.js';
+import {bindings, Controls, keys, readPad, slideThrottle} from './controls.js';
 import {meter, scale, telemetry, units} from './instruments.js';
 
 const $ = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
 const controls = new Controls();
+const buttons = Object.fromEntries([...document.querySelectorAll('[data-action]')].map(b => [b.dataset.action, b]));
 const shiftUp = bindings.find(b => b.action === 'up');
 const picker = $('engine');
 let library, preset, context, worklet, node, gain, starting = false;
@@ -192,16 +193,23 @@ async function start() {
 
 function update() {
     if (node && !drive) node.port.postMessage(state(dash));
-    for (const action of ['gas', 'brake']) meter(action, controls.pedals[action]);
-    for (const button of $('bindings').children)
-        button.classList.toggle('active', !!controls.held[button.dataset.action]);
+    const pedals = controls.pedals;
+    for (const action of ['gas', 'brake']) {
+        meter(action, pedals[action]);
+        buttons[action].style.setProperty('--pressure', pedals[action]);
+    }
+    const percent = Math.round(pedals.gas * 100);
+    buttons.gas.setAttribute('aria-valuenow', percent);
+    buttons.gas.setAttribute('aria-valuetext', percent + '%');
+    for (const [action, button] of Object.entries(buttons))
+        button.classList.toggle('active', !!controls.held[action]);
 }
 
 function mode(automatic) {
     controls.automatic = automatic;
     $('automatic').setAttribute('aria-pressed', automatic);
     $('manual').setAttribute('aria-pressed', !automatic);
-    guide();
+    $('shifter').hidden = automatic;
     update();
     status();
 }
@@ -230,15 +238,10 @@ function input(source, values) {
 function guide() {
     $('keyboard').setAttribute('aria-pressed', device === 'keyboard');
     $('controller').setAttribute('aria-pressed', device === 'controller');
-    const visible = bindings.filter(b => !b.manual || !controls.automatic);
-    $('bindings').replaceChildren(...visible.map(({action, label, key, pad}) => {
-        const button = document.createElement('button');
-        button.dataset.action = action;
-        const cap = document.createElement('kbd');
-        cap.textContent = device === 'keyboard' ? key : pad;
-        button.append(cap, label);
-        return button;
-    }));
+    for (const {action, key, pad} of bindings) {
+        buttons[action].querySelector('kbd').textContent = device === 'keyboard' ? key : pad;
+        buttons[action].setAttribute('aria-keyshortcuts', key);
+    }
 }
 
 function show(next) {
@@ -249,23 +252,55 @@ function show(next) {
     status();
 }
 
-// Capture on the stable container so changing transmission can't strand a held pedal.
+// Track each finger separately so the driver can clutch and shift while dragging.
+const slides = new Map();
 $('bindings').onpointerdown = event => {
-    const button = event.target.closest('button');
+    const button = event.target.closest('.pedal, #shifter button');
     if (!button || event.button !== 0) return;
     event.preventDefault();
     $('bindings').setPointerCapture(event.pointerId);
-    input(event.pointerId, {[button.dataset.action]:1});
+    const action = button.dataset.action;
+    if (action === 'gas') {
+        controls.set('slider', {});
+        slides.set(event.pointerId, event.clientY);
+    }
+    input(event.pointerId, {[action]:action === 'gas' ? .25 : 1});
 };
-$('bindings').onlostpointercapture = event => input(event.pointerId, {});
-$('bindings').onclick = event => {
-    if (event.detail === 0 && event.target.dataset.action) command(event.target.dataset.action);
+$('bindings').onpointermove = ({pointerId, clientY}) => {
+    if (!slides.has(pointerId)) return;
+    const last = controls.sources.get(pointerId)?.gas || 0;
+    const gas = slideThrottle(last, clientY - slides.get(pointerId));
+    slides.set(pointerId, clientY);
+    if (gas !== last) input(pointerId, gas ? {gas} : {});
+};
+$('bindings').onlostpointercapture = ({pointerId}) => {
+    slides.delete(pointerId);
+    if (controls.sources.has(pointerId)) input(pointerId, {});
 };
 $('bindings').oncontextmenu = event => event.preventDefault();
+buttons.mode.onclick = () => command('mode');
+for (const action of ['up', 'down']) buttons[action].onclick = event => {
+    if (event.detail === 0) command(action);
+};
+
+// A focused slider also supports fine adjustments without a pointer.
+buttons.gas.onkeydown = event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const last = Math.round((controls.sources.get('slider')?.gas || 0) * 100);
+    const percent = {ArrowUp:last + 5, ArrowRight:last + 5, ArrowDown:last - 5,
+        ArrowLeft:last - 5, Home:0, End:100}[event.code];
+    if (percent === undefined) return;
+    event.preventDefault();
+    show('keyboard');
+    input('slider', percent > 0 ? {gas:Math.min(1, percent / 100)} : {});
+};
+buttons.gas.onblur = () => input('slider', {});
 
 window.addEventListener('keydown', event => {
-    const action = keys.get(event.code);
-    if (!action || dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    const hold = ['Space', 'Enter'].includes(event.code) && event.target.matches('.pedal, [data-action=clutch]');
+    const action = hold ? event.target.dataset.action : keys.get(event.code);
+    if (!action) return;
     if (event.code.startsWith('Arrow') && event.target.matches('select,input')) return;
     event.preventDefault();
     if (event.repeat) return;
@@ -308,6 +343,7 @@ function poll() {
 function release() {
     // Don't replay a held ignition, shift or throttle on return to this tab.
     waitForRelease = controls.sources.has('pad');
+    slides.clear();
     controls.clear();
     update();
 }

@@ -1,12 +1,12 @@
-// Standard Gamepad mapping. The same bindings generate the live control guide.
+// Standard Gamepad mapping and the live keycaps on the driving controls.
 export const bindings = [
-    {action:'gas', label:'Throttle', key:'W', pad:'RT', button:7, pedal:true},
-    {action:'brake', label:'Brake', key:'S', pad:'LT', button:6, pedal:true},
-    {action:'clutch', label:'Clutch', key:'V', pad:'B', button:1, pedal:true, manual:true},
-    {action:'down', label:'Shift down', key:'Q', pad:'LB', button:4, manual:true},
-    {action:'up', label:'Shift up', key:'E', pad:'RB', button:5, manual:true},
-    {action:'mode', label:'Mode', key:'G', pad:'Y', button:3},
-    {action:'ignition', label:'Ignition', key:'F', pad:'A', button:0}
+    {action:'gas', key:'W', pad:'RT', button:7, pedal:true},
+    {action:'brake', key:'S', pad:'LT', button:6, pedal:true},
+    {action:'clutch', key:'V', pad:'B', button:1, pedal:true},
+    {action:'down', key:'Q', pad:'LB', button:4},
+    {action:'up', key:'E', pad:'RB', button:5},
+    {action:'mode', key:'G', pad:'Y', button:3},
+    {action:'ignition', key:'F', pad:'A', button:0}
 ];
 
 export const keys = new Map(bindings.map(b => ['Key' + b.key, b.action]));
@@ -14,6 +14,12 @@ keys.set('ArrowUp', 'gas');
 keys.set('ArrowDown', 'brake');
 keys.set('ArrowLeft', 'prev');
 keys.set('ArrowRight', 'next');
+
+// A light press to pull away, then 48 CSS pixels for the full pedal range.
+// Apply deltas so reversing direction works immediately even after hitting a stop.
+export function slideThrottle(pressure, deltaY) {
+    return Math.max(0, Math.min(1, pressure - deltaY / 48));
+}
 
 export function readPad(pad) {
     const input = {};
