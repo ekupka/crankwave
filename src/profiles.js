@@ -14,7 +14,7 @@ export const scalarDefaults = {
     propeller: false, propGear: 1, propBlades: 3, propLevel: 0.5,
     bodyHz: 0, panelHz: 0, shellHz: 0, tipHighpassHz: 80, rattleHz: 0,
     pilotShare: 0, pilotSpacing: 8, twinPilot: false, lateShare: 0, lateDelay: 28,
-    caseHz: 0, shellMm: 0
+    caseHz: 0, shellMm: 0, burnDilution: 0, accessory: 0
 };
 
 const enums = {
@@ -90,6 +90,9 @@ function validate(id, s) {
     for (const key of ['bodyHz','panelHz','shellHz','tipHighpassHz','rattleHz','caseHz'])
         check(s[key] >= 0 && s[key] < 24000, key);
     check(!s.caseHz || (s.kind === 'FourStroke' && !s.diesel), 'caseHz requires a four-stroke gasoline engine');
+    check(s.burnDilution >= 0 && s.burnDilution <= 4, 'burnDilution');
+    check(!s.burnDilution || (s.kind === 'FourStroke' && !s.diesel), 'burnDilution requires a four-stroke gasoline engine');
+    check(s.accessory >= 0, 'accessory');
     check(s.shellMm === 0 || (s.shellHz > 0 && s.shellMm >= 0.1), 'shellMm');
     check(!s.panelHz || s.bodyHz > 0, 'panelHz requires bodyHz');
     check(Array.isArray(s.block) && s.block.length === 3 &&

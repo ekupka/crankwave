@@ -4,9 +4,9 @@ import {PhysicsEngine, catalog, configure, gainKey} from '../src/physics.js';
 import {readBank, repetitions, prepareLight, steps, pedals, stride} from '../src/light.js';
 import {loadProfiles} from '../scripts/profiles.mjs';
 import {spectrum} from '../scripts/welch.mjs';
-import {AutoDrive, LightDrive} from '../demo/drive.js';
+import {AutoDrive, driveCatalog, LightDrive} from '../demo/drive.js';
 import {stageShares, summarize} from '../demo/profiling.js';
-import {Controls, keys, readPad, slideThrottle} from '../demo/controls.js';
+import {Controls, keys, readPad, ThrottleSlide} from '../demo/controls.js';
 import {createCompatNode} from '../demo/compat.js';
 
 const load = file => new WebAssembly.Module(readFileSync(new URL('../wasm/' + file, import.meta.url)));
@@ -30,6 +30,18 @@ const model = readBank(bank).models.values().next().value;
 assert.throws(() => prepareLight(current[0], model.subarray(0, -1)), /Invalid light parameters/);
 const presets = catalog(module, [...legacy, ...current]);
 const physics = {module, presets};
+{
+    const modern = {presets:presets.slice(legacy.length)};
+    const original = {presets:presets.slice(0, legacy.length)};
+    const engines = driveCatalog(modern, original);
+    assert.equal(engines[0].preset.key, 'chevrolet-350-ho');
+    assert.deepEqual(engines.map(e => e.preset.key),
+        [...current, ...legacy].filter(p => !p.propeller).map(p => p.key));
+    for (const entry of engines) {
+        assert.equal(entry.physics, entry.legacy ? original : modern);
+        assert.equal(entry.physics.presets[entry.id], entry.preset);
+    }
+}
 const rx7 = current.find(p => p.key === 'mazda-rx-7');
 assert.equal(rx7.kind, 'Rotary');
 assert.equal(presets.find(p => p.key === rx7.key).firingsPerRev, 2);
@@ -159,26 +171,36 @@ for (const change of [{}, {revision: 1, tuning}, {driving: true, kmh: 0, gear: 0
 live.port.onmessage({data: null});
 assert.equal(live.process([], [stereo]), false);
 
-// Reversing a short slide works even after dragging beyond the pedal stops.
+// Linear pedal travel drives a progressive throttle, independent of event rate.
 {
     const driver = new Controls();
     driver.automatic = false;
-    assert.deepEqual(driver.set(1, {gas:.25}), ['gas']);
+    const slide = new ThrottleSlide(200, 120);
+    assert.equal(slide.gas, .25);
+    assert.deepEqual(driver.set(1, {gas:slide.gas}), ['gas']);
     driver.set(2, {clutch:1});
-    const move = dy => driver.set(1, {gas:slideThrottle(driver.pedals.gas, dy)});
-    assert.deepEqual(move(-12), []);
-    assert.equal(driver.pedals.gas, .5);
-    move(-100);
+    const move = y => {
+        slide.move(y);
+        return driver.set(1, slide.gas ? {gas:slide.gas} : {});
+    };
+    assert.deepEqual(move(188), []);
+    assert.equal(slide.position, .5);
+    assert.equal(driver.pedals.gas, .34375);
+    move(158);
+    const direct = new ThrottleSlide(200, 120);
+    direct.move(158);
+    assert.equal(driver.pedals.gas, direct.gas);
+    move(0);
     assert.equal(driver.pedals.gas, 1);
-    move(6);
-    assert.equal(driver.pedals.gas, .875);
-    move(100);
+    move(30);
+    assert.equal(driver.pedals.gas, .6328125);
+    move(200);
     assert.equal(driver.pedals.gas, 0);
-    move(-6);
-    assert.equal(driver.pedals.gas, .125);
+    move(170);
+    assert.equal(driver.pedals.gas, .1328125);
     driver.set('KeyW', {gas:1});
     driver.set('KeyW', {});
-    assert.equal(driver.pedals.gas, .125);
+    assert.equal(driver.pedals.gas, .1328125);
     driver.set(1, {});
     assert.equal(driver.pedals.gas, 0);
     assert.equal(driver.pedals.clutch, 1);
@@ -521,10 +543,11 @@ for (const id of [14, 15, 16, 17, 3, 4, 20, 25, 26, 27]) {
 
 // Warm idle, outside mic. Keep the 1–4 kHz tail below the firing bass
 // while retaining some mechanical texture on the single and flat-four.
+// A recorded 125 cc bike idles at -6.2 dB (see docs/PROFILES.md).
 for (const [key, min, max] of [
     ['fiat-punto-1200', -25, -17],
     ['toyota-corolla-le', -26, -18],
-    ['honda-grom', -16, -8],
+    ['honda-grom', -12, -4],
     ['vw-beetle-1200', -11, -4],
 ]) {
     const id = presets.findIndex(p => p.key === key);
@@ -537,6 +560,27 @@ for (const [key, min, max] of [
 for (const key of ['honda-cg-160', 'honda-super-cub', 'honda-grom']) {
     const id = presets.findIndex(p => p.key === key);
     checkPulses(steady(id, presets[id].idle, 0), key);
+}
+
+// At idle the bikes used to end each burn below atmospheric pressure. The
+// exhaust gulped, then returned one tall spike. A slow burn blows down
+// outward, and real singles swing about evenly both ways.
+for (const key of ['honda-cg-160', 'honda-super-cub', 'honda-grom', 'honda-gx390-kart', 'yamaha-mt-07', 'honda-cb750']) {
+    const id = presets.findIndex(p => p.key === key), p = presets[id];
+    const v = new PhysicsEngine(physics, id), tuning = tune(p);
+    tuning[1] = tuning[2] = tuning[3] = 0;                     // exhaust only, no room
+    v.controls({rpm: p.idle, gas: 0, tuning, revision: 1});
+    let square = 0, cube = 0, n = 0;
+    for (let pos = -2 * rate; pos < 2 * rate; pos += 128) {
+        v.engine.render(128);
+        if (pos < 0) continue;
+        for (let j = 0; j < 128; ++j, ++n) {
+            const s = v.stereo[2*j] + v.stereo[2*j+1];
+            square += s*s; cube += s*s*s;
+        }
+    }
+    const skew = cube / n / (square / n) ** 1.5;
+    assert(skew > -1.3 && skew < 0.9, key + ' idle exhaust pulse is one-sided ' + skew);
 }
 
 // A partially open throttle used to bypass the inlet and dominate the

@@ -40,40 +40,16 @@
         <button id="next" aria-label="Next engine" disabled><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
     </section>
     <section id="cluster" aria-label="Instruments">
-        <svg class="traces" aria-hidden="true" viewBox="0 0 1200 220" preserveAspectRatio="none">
-            <defs>
-                <linearGradient id="copper">
-                    <stop stop-color="#ff692d" stop-opacity="0"/>
-                    <stop offset=".5" stop-color="#ff692d"/>
-                    <stop offset="1" stop-color="#ff692d" stop-opacity=".2"/>
-                </linearGradient>
-                <g id="pulse" stroke="url(#copper)" fill="none"></g>
-            </defs>
-            <use href="#pulse"/>
-            <use href="#pulse" transform="translate(1200 0) scale(-1 1)"/>
-        </svg>
+        <div class="readings">
+            <div><strong id="speed">0</strong><span id="unit">km/h</span></div>
+            <div><strong id="gear">N</strong>Gear</div>
+            <div><strong id="rpm">0</strong>RPM</div>
+        </div>
+        <div id="revBar" aria-hidden="true">
+            <div id="scale"></div>
+            <div id="sweep"></div>
+        </div>
         <div class="meter" id="brake">Brake <span>0%</span><div></div></div>
-        <svg id="dial" viewBox="-246 -246 492 406" role="img" aria-label="Speed, gear and engine speed">
-            <defs>
-                <radialGradient id="face" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="230">
-                    <stop offset="0" stop-color="#101113"/>
-                    <stop offset=".72" stop-color="#17191c"/>
-                    <stop offset=".94" stop-color="#242629"/>
-                    <stop offset="1" stop-color="#151619"/>
-                </radialGradient>
-            </defs>
-            <path fill="url(#face)" d="M-184 138A230 230 0 1 1 184 138L100 94H-100Z"/>
-            <path d="M-192 144A240 240 0 1 1 192 144" stroke="#393a3c" fill="none"/>
-            <g id="scale"></g>
-            <g id="needle"><path d="M-4-237h8L1-181h-2Z"/></g>
-            <rect x="-24" y="-107" width="48" height="44" rx="8" fill="#2c1e18" stroke="#784027"/>
-            <text id="gear" y="-73">N</text>
-            <text id="speed" y="29">0</text>
-            <text id="unit" y="58">km/h</text>
-            <path d="M-90 107H-53M53 107H90" stroke="#414246"/>
-            <text id="rpm" y="118">0</text>
-            <text y="141" class="small">RPM</text>
-        </svg>
         <div class="meter" id="gas">Throttle <span>0%</span><div></div></div>
     </section>
     <div id="status" role="status"></div>

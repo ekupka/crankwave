@@ -179,6 +179,65 @@ holds after two seconds of warmup, averaged to mono with the spectrum
 estimator in the engine tests. These levels track the hiss regression.
 We have no matched recording of this race engine.
 
+### Idle burn on the bikes
+
+The bikes and the kart still sounded poppy at idle. Two midrange events per
+cycle came from two causes. The block strike at ignition led the exhaust
+pulse by 15–20 ms. The exhaust itself opened below atmospheric pressure, so
+each pulse began with a gulp and returned as one tall spike.
+
+[Saito and Adachi](https://global.honda/en/technical-review/PDF/013-1/013-1_41e.pdf)
+measured a 996 cc V-twin motorcycle engine on idle throttle at 1,500 rpm. In
+a normal cycle the pressure falls all the way from top dead center, and the
+exhaust valve opens at about 1.7 bar absolute (read off their Fig. 10).
+Only a misfiring cycle opens below atmospheric. The table shows our engines
+idling freely, with the cylinder pressure at 126–130° after top dead center.
+
+| Engine | Previous pressure | Updated pressure | Previous skew | Updated skew |
+|---|---:|---:|---:|---:|
+| CG 160 | 0.68 atm | 1.74 atm | +1.03 | −0.29 |
+| Super Cub | 0.66 atm | 1.49 atm | +1.24 | +0.04 |
+| Grom | 0.65 atm | 1.50 atm | +1.66 | −0.66 |
+| GX390 | 0.76 atm | 1.80 atm | +1.57 | −0.62 |
+| MT-07 | 0.75 atm | 1.53 atm | +0.53 | −0.42 |
+| CB750 | 0.78 atm | 1.75 atm | +1.10 | −0.13 |
+
+Skew describes the tailpipe signal below 2 kHz. A tall one-sided spike is far
+from zero. Three idling singles gave −0.90 to +0.59: a [Ténéré
+250](https://freesound.org/s/510230/), a [Honda ATV](https://freesound.org/s/450135/)
+(both CC0) and an [MT-03](https://freesound.org/s/368210/) (CC BY 3.0).
+
+`burnDilution` stretches the burn as leftover exhaust gas slows the flame.
+The flame speed follows Rhodes and Keck. The exponents are fitted: 2.5 for the
+singles and 1.1 for the MT-07 and CB750, whose valve overlap already traps
+more gas. `accessory` adds the alternator, which loads a 125 at idle more
+than its modelled friction does. The wattages are estimates.
+
+Engines with `burnDilution` also use a steeper roll-off for the block strike
+on slow burns. Their exhaust valve noise grows with the square of the flow
+speed instead of the cube, and its pitch follows the speed. This keeps some
+rustle on the slow part of the pulse. Just above idle at 8% pedal it adds
+treble: 4–12 kHz power relative to 200–1,600 Hz rose by 2–10 dB, most on the
+CB750, where that band used to drop out between idle and acceleration. All
+other profiles keep the earlier laws, including those matched to recordings.
+
+The Cub and Grom also lose 4–5 dB of 20–160 Hz bass at idle, because the
+gulp and its return were most of it. Valve and block noise therefore stand
+out more. The table compares them with a [recorded 125 cc
+bike](https://freesound.org/s/499236/), over two seconds at preset idle on the
+Outside mic. Bands are relative to 20–160 Hz. The recording's mic position is
+unknown, so treat it as a rough guide. The Grom's midrange now overshoots it.
+
+| | 160 Hz–1 kHz | 1–4 kHz | Contrast |
+|---|---:|---:|---:|
+| Recorded 125 | −2.7 dB | −6.2 dB | 11.4 dB |
+| Super Cub, previous / updated | −8.7 / −4.1 dB | −12.3 / −7.1 dB | 12.7 / 13.8 dB |
+| Grom, previous / updated | −4.1 / +1.6 dB | −11.1 / −5.3 dB | 15.8 / 16.4 dB |
+
+By the contrast measure above, the GX390 fell from 23.2 to 16.3 dB at idle.
+At 1,200 rpm the Honda singles fell from 18–19 to 16–17 dB. At their preset
+idle they rose by 1–2 dB, since the exhaust now carries more of the midrange.
+
 ### Gasoline rattle
 
 For the rattle after the initial strike, the model measures how quickly heat release

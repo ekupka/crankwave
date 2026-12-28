@@ -193,7 +193,7 @@ function select() {
     const query = '?' + (legacy ? 'legacy&' : '') + 'engine=' + encodeURIComponent(key);
     history.replaceState(null, '', query);
     $('studioLink').href = './' + query;
-    $('driveLink').href = legacy || prop ? 'drive.html' : 'drive.html' + query;
+    $('driveLink').href = prop ? 'drive.html' : 'drive.html' + query;
     $('rpm').min = idle;
     $('rpm').max = redline;
     $('rpm').value = Math.max(idle, Math.round(redline * .7));

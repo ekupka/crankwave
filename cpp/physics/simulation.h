@@ -234,6 +234,7 @@ private:
         int injectionCount = 0;
         bool   armed = true, burning = false;
         double Ux = 0;                                     // last exhaust flow
+        double eddyRate = 0;                               // passing rate at the speed of sound, radians per step
         OnePole jet, eddy;                                 // turbulence in the exhaust valve gap
         BoreVariation bore;
         double transmission = 1, rise = 0, rattleEnv = 0, clatterEnv = 0;
@@ -375,6 +376,7 @@ private:
             // A turbulent eddy takes finite time to cross the valve port.
             const double eddyHz = clampd(110 / spec.headerDia, 1000, 8000);
             c.jet.set(eddyHz); c.eddy.set(eddyHz * 0.12);
+            c.eddyRate = 2 * PI * eddyHz * DT;
             const double phase = c.s.fireDeg == 0 ? 0 : cycle - c.s.fireDeg;
             const double a = spec.kind == Kind::TwoStroke ? phase : phase * norm;
             c.lastPh = a > (spec.kind == Kind::TwoStroke ? 180 : 360) ?
@@ -469,6 +471,13 @@ private:
             idleTrim = 0.15;
         } else {
             double bypass = 0.00084 * idleFlow / Athr * std::sqrt(10 * std::max(0.0, spec.friction) / spec.compression);
+            if (spec.burnDilution > 0) {
+                // Fitted to where the governor settles. The alternator (bar of
+                // mean pressure) and a slow, diluted burn both need more air.
+                const double load = spec.accessory / idleFlow * 1e-5;
+                const double overlap = std::max(0.0, spec.evc - spec.ivo) / 40;
+                bypass *= 1.03 + 0.28 * load + 0.35 * spec.burnDilution * overlap * overlap;
+            }
             if (spec.propeller) bypass *= 1.2;
             if (spec.kind == Kind::TwoStroke) bypass *= 0.4;
             if (spec.kind == Kind::Rotary) bypass *= 1.6;
@@ -736,11 +745,25 @@ private:
         c.Q = c.mf * fuelMix * clampd(eff, 0.1, 1.25) * c.bore.trim * idleSpark;
         double adv = 9 + 17 * n + 6 * (1 - clampd(pPlenum / PATM, 0, 1)) - 6 * dil;
         if (spec.boostBar > 0) adv -= 5 * boost / (spec.boostBar * 1e5);
+        // Idle control advances the spark when the revs sag. On a slow burn
+        // that recovers torque much sooner than letting in more air.
+        if (spec.burnDilution > 0 && idleSpark > 1) adv += 80 * (idleSpark - 1);
         c.burnStart = -adv + late + shiftRetard;
-        c.burnDur = spec.burnDur * (1 + 0.55 * dil) * (1 + 0.08 * steady * c.bore.cycleRng.gauss());
+        const double slow = spec.burnDilution > 0 ? flameSlowing(residual) : 1 + 0.55 * dil;
+        c.burnDur = spec.burnDur * slow * (1 + 0.08 * steady * c.bore.cycleRng.gauss());
         c.bore.varyTiming(spec.burnVar * steady, c.burnStart, c.burnDur);
         c.burning = true; c.xb = 0;
         c.mf *= 0.02;                                                    // burnt: no longer fresh mixture
+    }
+
+    // Leftover exhaust gas slows the flame. Laminar flame speed falls with
+    // 1 - 2.06 x^0.77 (Rhodes and Keck). burnDur describes a full charge with
+    // 8% left over, and burnDilution sets how closely burn time follows.
+    double flameSlowing(double residual) const {
+        constexpr double reference = 0.7054;
+        const double speed = clampd(1 - 2.06 * std::pow(residual, 0.77), 0.1, reference);
+        // Weaker charges barely burn. Misfires are drawn separately.
+        return std::min(4.0, std::pow(reference / speed, spec.burnDilution));
     }
 
     // Compare pressure rise over a mode's response time (1 / omega)
@@ -794,7 +817,10 @@ private:
             // Body and panel modes still receive the full impulse.
             // Scale the two response frequencies together on tuned blocks.
             const double lower = spec.block[0] * (hz / spec.block[2]);
-            blockStrike += hit * portion * (spec.kind == Kind::FourStroke ? flameScatter(dp, lower) : 1);
+            double reach = spec.kind == Kind::FourStroke ? flameScatter(dp, lower) : 1;
+            // A smooth rise falls off twice as fast above its own rate.
+            if (spec.burnDilution > 0) reach *= reach;
+            blockStrike += hit * portion * reach;
         }
         strike += hit * portion;
     }
@@ -886,7 +912,18 @@ private:
         // speed, so the share falls with its square. Eddies are smaller than
         // the pulse and leave the total volume to the cylinder.
         const double mach = std::min(1.0, std::fabs(Up) / (A * std::sqrt(GAM * RGAS * h.pipe.gasK)));
-        Up *= 1 + 0.4 * spec.exNoise * mach * mach * c.eddy.hp(c.jet.lp(rng.bi()));
+        double share = mach * mach;
+        if (spec.burnDilution > 0) {
+            // Slow outflow at idle still rustles. In a duct, jet noise grows with
+            // the square of the speed and its pitch follows the speed. A lower
+            // cutoff passes less of the noise, hence the root. The jet of a
+            // returning flow forms inside the cylinder. Only part of its sound
+            // comes back out through the gap.
+            const double w = c.eddyRate * (0.05 + mach), gap = A / h.pipe.S;
+            c.jet.a = w / (1 + w); c.eddy.a = 0.12 * w / (1 + 0.12 * w);
+            share = std::sqrt(mach) * (md >= 0 ? 1 : 2 * std::sqrt(gap) / (1 + gap));
+        }
+        Up *= 1 + 0.4 * spec.exNoise * share * c.eddy.hp(c.jet.lp(rng.bi()));
         c.Ux = Up; h.U += Up;
         exFlow += std::max(0.0, md) * DT * 6;
     }
@@ -1166,6 +1203,9 @@ private:
         double T = gasTorque;
         double drag = fmep * vol / strokes;
         if (spec.blown == Blown::Roots) drag += 0.10 * boost * vol / strokes * 4;
+        // The alternator takes nearly constant power, so its torque grows as
+        // the crank slows. On a small bike it is most of the idle load.
+        drag += spec.accessory / std::max(omega, 60.0);
         T -= omega > 0.5 ? drag : drag * omega * 2;
 
         if (starter > 0) {

@@ -15,10 +15,26 @@ keys.set('ArrowDown', 'brake');
 keys.set('ArrowLeft', 'prev');
 keys.set('ArrowRight', 'next');
 
-// A light press to pull away, then 48 CSS pixels for the full pedal range.
-// Apply deltas so reversing direction works immediately even after hitting a stop.
-export function slideThrottle(pressure, deltaY) {
-    return Math.max(0, Math.min(1, pressure - deltaY / 48));
+// Keep linear finger travel separate from engine demand. The quadratic Bézier
+// (0,0), (.5,3/16), (1,1) gives 25% throttle at the initial 40% position.
+export class ThrottleSlide {
+    position = .4;
+
+    constructor(y, travel) {
+        this.y = y;
+        this.travel = Math.max(72, travel);
+    }
+
+    get gas() {
+        const t = this.position;
+        return 2 * (1 - t) * t * (3 / 16) + t * t;
+    }
+
+    move(y) {
+        // Discard overshoot so reversing direction always has an immediate effect.
+        this.position = Math.max(0, Math.min(1, this.position + (this.y - y) / this.travel));
+        this.y = y;
+    }
 }
 
 export function readPad(pad) {

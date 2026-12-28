@@ -16,6 +16,8 @@
   "friction": 1.15,
   "burnVar": 0.047,
   "burnDur": 51,
+  "burnDilution": 1.1,
+  "accessory": 300,
   "headerDia": 0.037,
   "steep": 1.12,
   "runnerLen": 0.19,

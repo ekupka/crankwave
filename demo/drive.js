@@ -1,3 +1,14 @@
+// The two catalogs reuse numeric IDs. Keep each road engine with its own Light bank.
+export function driveCatalog(current, legacy) {
+    const engines = [];
+    for (const physics of [current, legacy]) {
+        physics.presets.forEach((preset, id) => {
+            if (!preset.prop) engines.push({physics, id, preset, legacy:physics === legacy});
+        });
+    }
+    return engines;
+}
+
 // RPM, gear and speed come back from the simulation. The pedals come from the keyboard.
 export class Drive {
     constructor(rpm) {

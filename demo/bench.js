@@ -274,8 +274,9 @@ function select(index) {
     id = index;
     $('profile').selectedIndex = id;
     const {key, idle, redline, blurb, prop} = physics.presets[id];
-    $('driveLink').href = legacy || prop ? 'drive.html' : 'drive.html?engine=' + encodeURIComponent(key);
-    $('labLink').href = $('profileLink').href = 'performance.html?' + (legacy ? 'legacy&' : '') + 'engine=' + encodeURIComponent(key);
+    const query = '?' + (legacy ? 'legacy&' : '') + 'engine=' + encodeURIComponent(key);
+    $('driveLink').href = prop ? 'drive.html' : 'drive.html' + query;
+    $('labLink').href = $('profileLink').href = 'performance.html' + query;
     pendingShift = 0;
     $('description').textContent = blurb ?? '';
     $('demoInfo').textContent = prop ? 'Starter · warm-up · full throttle' : 'Starter · launch · shifts';

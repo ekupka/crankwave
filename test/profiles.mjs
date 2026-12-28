@@ -25,6 +25,8 @@ assert.equal(v.diesel, true);
 assert.equal(b.pilotShare, 0);
 assert.equal(b.caseHz, 0);
 assert.equal(b.shellMm, 0);
+assert.equal(b.burnDilution, 0);
+assert.equal(b.accessory, 0);
 const [bike, short] = await read({
     bike: {...base, diesel: false, caseHz: 195, shellHz: 138, shellMm: 1},
     short: {preset: 'bike', shellHz: 185}
@@ -64,6 +66,8 @@ for (const invalid of [
     {rattleHz: -1}, {rattleHz: 24000}, {rattleHz: '78'},
     {caseHz: 185}, {diesel: false, caseHz: -1}, {diesel: false, caseHz: 24000},
     {diesel: false, kind: 'TwoStroke', caseHz: 185},
+    {burnDilution: 2}, {diesel: false, burnDilution: -1}, {diesel: false, burnDilution: 5},
+    {diesel: false, kind: 'TwoStroke', burnDilution: 2}, {accessory: -1},
     {shellMm: 1}, {shellHz: 150, shellMm: -1}, {shellHz: 150, shellMm: 0.01},
     {borePositions: null}, {borePositions: [0]}, {borePositions: [0, 1.01]},
     {borePositions: [-1.1, 0]}, {borePositions: [0, NaN]}, {borePositions: [0, '1']},

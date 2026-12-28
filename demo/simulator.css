@@ -2,8 +2,9 @@
 :root { color-scheme:dark }
 body {
     margin:0; background:var(--page) radial-gradient(ellipse at 50% 44%,#1d1e21 0,transparent 63%) no-repeat;
-    min-height:100svh; color:#f6f6f7; font:15px "Segoe UI",system-ui,sans-serif;
+    height:100svh; display:flex; flex-direction:column; color:#f6f6f7; font:15px "Segoe UI",system-ui,sans-serif;
 }
+body .masthead { flex:none; margin-block:0 }
 button,input,select { cursor:pointer; color:inherit; font:inherit; accent-color:var(--accent); margin:0 }
 button {
     border:none; padding:0; background:none; display:inline-flex; align-items:center; justify-content:center;
@@ -16,8 +17,9 @@ button svg,label svg,.hint svg {
     width:21px; height:21px; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round;
     stroke-linecap:round; fill:none; flex-shrink:0;
 }
-main { width:min(1200px,92%); margin:auto }
-.meter,.small,#unit,#specs { font:600 12px/1.4 var(--mono); letter-spacing:.13em; text-transform:uppercase; color:var(--dim) }
+main { width:min(1200px,92%); margin:0 auto; flex:1; min-height:0 }
+main > :not(#controls) { flex:none }
+.meter,#specs { font:600 12px/1.4 var(--mono); letter-spacing:.13em; text-transform:uppercase; color:var(--dim) }
 #mute { color:#d7d8dc }
 #mute[aria-pressed=true] #waves,#mute[aria-pressed=false] #cross { display:none }
 #volume { width:104px; height:30px; margin:0 23px 0 4px }
@@ -38,19 +40,32 @@ main { display:flex; flex-direction:column; align-items:center; padding:clamp(26
 #specs { display:flex; gap:11px; align-items:center; justify-content:center; margin-top:10px; font-size:12px; letter-spacing:.08em }
 #specs span+span:before { content:""; display:inline-block; width:3px; height:3px; background:#6c7077; border-radius:50%; margin:0 11px 3px 0 }
 #cluster {
-    position:relative; width:min(100%,1000px); display:grid; grid-template-columns:1fr min(56%,55svh,510px) 1fr;
-    align-items:center; justify-items:center; margin:clamp(16px,3svh,36px) auto clamp(22px,4svh,44px);
+    width:min(100%,840px); display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,3svh,32px) 6%;
+    margin:clamp(18px,4svh,48px) auto 8px;
 }
-.traces { position:absolute; width:min(125%,98vw); height:55%; top:5%; opacity:.32; pointer-events:none }
-#dial { position:relative; width:100%; text-anchor:middle; fill:#f7f7f8; font-variant-numeric:tabular-nums }
-#scale { font:600 17px "Segoe UI",sans-serif; fill:#c2c5cb }
-#needle { fill:var(--accent); filter:drop-shadow(0 0 5px #ff6429) }
-#speed { font:bold italic 112px/1 Arial,sans-serif; letter-spacing:-.06em; transform:translateX(-6px) }
-#gear { font:bold italic 33px Arial,sans-serif; fill:var(--accent) }
-#unit,.small { font-size:14px; fill:var(--dim); letter-spacing:.17em }
-#rpm { font:600 27px "Segoe UI",system-ui,sans-serif; letter-spacing:.03em }
-.small { font-size:12px }
-.meter { width:min(78%,146px); margin-top:clamp(70px,13svh,133px); font-size:13px; font-weight:650 }
+.readings {
+    grid-column:1/-1; display:grid; grid-template-columns:2fr 1fr 2fr; text-align:center;
+    color:var(--dim); font:600 14px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase;
+}
+.readings div+div { border-left:1px solid #3b3e44 }
+.readings strong {
+    display:block; color:#fafafa; font:bold italic clamp(58px,9svh,96px)/1 Arial,sans-serif;
+    font-variant-numeric:tabular-nums; letter-spacing:-.05em; margin:0 .06em 9px 0;
+}
+#gear { color:var(--accent) }
+#revBar { grid-column:1/-1 }
+#scale { display:flex; justify-content:space-between; font:600 14px var(--mono); color:#c7c9ce }
+#scale span { width:0; display:flex; justify-content:center }
+#scale span:first-child { justify-content:start }
+#scale span:last-child { justify-content:end }
+#scale .red { color:#ff635c }
+#sweep {
+    height:clamp(24px,4svh,42px); margin-top:7px; transform:skew(-10deg);
+    background:linear-gradient(to right, transparent var(--level),#373a40 var(--level) var(--redline),#74322f max(var(--redline),var(--level))),
+        linear-gradient(to right,#ff9859,var(--orange) 65%,#ff493f var(--redline));
+    mask:repeating-linear-gradient(to right,black 0 calc(2% - 3px),transparent 0 2%);
+}
+.meter { font-size:13px; font-weight:650 }
 .meter span { float:right; color:#e3e4e8; letter-spacing:.04em; font-variant-numeric:tabular-nums }
 .meter div {
     height:16px; margin-top:10px; background:linear-gradient(to right,var(--tint) var(--level,0%),#42454b 0);
@@ -59,7 +74,10 @@ main { display:flex; flex-direction:column; align-items:center; padding:clamp(26
 #brake { --tint:#ff5047 }
 #gas { --tint:var(--accent) }
 #status { min-height:20px; color:#c5c7cf; font-size:14px; text-align:center }
-#controls { width:min(100%,840px); margin-top:8px; user-select:none; -webkit-user-select:none }
+#controls {
+    width:min(100%,840px); margin-top:8px; user-select:none; -webkit-user-select:none;
+    flex:1; min-height:0; display:flex; flex-direction:column;
+}
 #devices { display:flex; align-items:center; gap:6px; margin-bottom:12px }
 #devices h2 { color:#c4c6cc; font:600 13px var(--mono); text-transform:uppercase; letter-spacing:.14em }
 #devices::before { content:""; order:1; height:1px; flex:1; background:var(--line); margin:0 10px }
@@ -68,9 +86,9 @@ main { display:flex; flex-direction:column; align-items:center; padding:clamp(26
 #devices [aria-pressed=true] svg { color:var(--accent) }
 #bindings {
     display:grid; grid-template-columns:1fr 1.1fr 1fr; grid-template-areas:"brake actions gas" "shifter shifter shifter";
-    column-gap:16px;
+    flex:1; min-height:0; grid-template-rows:minmax(168px,310px) auto; align-content:start; column-gap:16px;
 }
-#actions { grid-area:actions; display:grid; gap:12px; grid-template-rows:1fr 1fr }
+#actions { grid-area:actions; display:grid; gap:14px; grid-template-rows:repeat(2,minmax(56px,74px)); align-content:center }
 .switch { display:flex; align-items:stretch; padding:4px; background:#111215; border:1px solid #383a40; border-radius:14px }
 .switch button { color:var(--dim); flex:1; font-size:14px }
 .switch [data-action=mode] { flex:none; min-width:38px }
@@ -102,7 +120,7 @@ kbd {
 }
 .pedal {
     --pressure:0; display:grid; grid-template-columns:1fr auto; grid-template-rows:1fr 1fr;
-    height:136px; gap:10px; padding:12px clamp(14px,2vw,26px); font-size:18px; font-weight:600; text-align:center;
+    gap:10px; padding:14px clamp(14px,2vw,26px); font-size:18px; font-weight:600; text-align:center;
 }
 .pedal span { display:flex; align-items:center }
 .caption { gap:10px; align-self:end }
@@ -125,23 +143,26 @@ kbd {
     background:repeating-linear-gradient(#16171b,#303239 14%,transparent 15% 28%);
 }
 [data-action=brake] { grid-area:brake; --accent:#ff6258 }
+[data-action=brake] .footwell { max-height:112px; align-self:center }
 [data-action=gas] { grid-area:gas; cursor:ns-resize }
 [data-action=gas] .hint { color:#ff9869 }
-[data-action=gas] .footwell { width:68px }
+[data-action=gas] .footwell { width:76px; padding-block:8px }
 [data-action=gas] .footwell::before {
-    content:""; position:absolute; left:-12px; width:6px; height:80%;
+    content:""; position:absolute; left:-12px; width:6px; top:8px; bottom:8px;
     background:repeating-linear-gradient(to top,#73767e 0 2px,transparent 2px 10px);
 }
 [data-action=gas] .plate {
-    width:42px; height:65%; border-color:#ffb57f;
+    width:60%; height:clamp(42px,42%,88px); align-self:flex-start; border-color:#ffb57f;
     background:linear-gradient(120deg,#ff9958,#ff7838 45%,#df4b0b); box-shadow:inset 0 -2px 1px #0003,0 4px #993d16,0 7px 6px #000b;
-    transform:translateY(calc(16% - 34% * var(--pressure))) perspective(180px) rotateX(calc(12deg - 12deg * var(--pressure)));
+    top:calc(100% * (1 - var(--pressure)));
+    transform:translateY(calc(-100% * (1 - var(--pressure)))) perspective(180px) rotateX(calc(10deg - 10deg * var(--pressure)));
+    transition:top .12s,transform .12s;
 }
 [data-action=gas] .plate::before {
     inset:12% 20%; background:repeating-linear-gradient(to right,#351b11,#602508 20%,transparent 21% 40%);
 }
-[data-action=gas] .footwell::after {
-    content:""; position:absolute; left:-15px; width:12px; height:3px; bottom:calc(10% + 78% * var(--pressure));
+[data-action=gas] .plate::after {
+    content:""; position:absolute; left:calc(-33.33% - 16px); width:12px; height:3px;
     background:var(--accent); border-radius:2px; box-shadow:0 0 7px #ff682c99;
 }
 @media(hover:hover) {
@@ -168,7 +189,10 @@ dialog input { width:20px; height:20px }
 p { color:var(--dim); margin:-6px 0 0; font-size:13px }
 @media(max-height:960px) {
     main { padding:20px 0 12px }
-    #cluster { margin:14px auto 6px; grid-template-columns:1fr min(54%,max(265px,100svh - 410px)) 1fr }
+}
+@media(max-height:780px) {
+    main { padding:12px 0 6px }
+    #cluster { margin:16px auto 4px; row-gap:14px }
 }
 @media(max-width:900px) {
     #bindings,#shifter:not([hidden]) { column-gap:10px }
@@ -176,17 +200,18 @@ p { color:var(--dim); margin:-6px 0 0; font-size:13px }
     .caption { gap:6px }
 }
 @media(max-width:800px), (max-height:550px) {
-    .traces { display:none }
-    main { padding:6px 0 max(12px,env(safe-area-inset-bottom)) }
+    main { padding:14px 0 max(12px,env(safe-area-inset-bottom)) }
     #volume { width:clamp(40px,15vw,90px); margin-right:8px }
     #picker { gap:12px; width:100%; max-width:470px }
     #picker label { font-size:clamp(18px,5vw,25px); gap:3px }
     #specs { font-size:10px; gap:6px; letter-spacing:.04em }
     #specs span+span:before { margin-right:6px }
-    #cluster { grid-template-columns:1fr 1fr; max-width:460px; margin:14px auto 0 }
-    #dial { grid-area:1/1/2/3; width:min(100%,clamp(216px,100svh - 510px,380px)) }
-    main:has(#manual[aria-pressed=true]) #dial { width:min(100%,clamp(180px,100svh - 540px,380px)) }
-    .meter { margin-top:12px; width:88%; font-size:11px }
+    #cluster { max-width:480px; margin:clamp(12px,3svh,28px) auto 0; row-gap:clamp(12px,2.5svh,24px) }
+    .readings { font-size:11px }
+    .readings strong { font-size:clamp(34px,11vw,60px); margin-bottom:5px }
+    #scale { font-size:11px }
+    #sweep { height:clamp(18px,3svh,28px); margin-top:4px; mask:repeating-linear-gradient(to right,black 0 calc(2.5% - 2px),transparent 0 2.5%) }
+    .meter { font-size:11px }
     .meter div { height:11px; margin-top:6px }
     #status { font-size:12px; min-height:18px; margin-top:6px }
     #controls { width:min(100%,480px); margin-top:0 }
@@ -194,7 +219,10 @@ p { color:var(--dim); margin:-6px 0 0; font-size:13px }
     #devices h2 { font-size:12px }
     #devices button { font-size:12px; padding:0 8px; gap:5px; min-height:40px }
     #devices svg { width:18px }
-    #bindings { grid-template-columns:1fr 1fr; grid-template-areas:"actions actions" "shifter shifter" "brake gas" }
+    #bindings {
+        grid-template-columns:1fr 1fr; grid-template-rows:auto auto minmax(130px,330px);
+        grid-template-areas:"actions actions" "shifter shifter" "brake gas";
+    }
     #actions { display:flex; gap:8px; margin-bottom:10px }
     .switch { flex:1.25; padding:3px }
     .switch button { font-size:13px; padding:0 5px }
@@ -206,12 +234,11 @@ p { color:var(--dim); margin:-6px 0 0; font-size:13px }
     #shifter:not([hidden]) { margin:0 0 10px; gap:6px }
     #shifter button { min-height:46px; border-radius:11px; font-size:13px; gap:5px }
     #shifter b { display:none }
-    .pedal { height:clamp(122px,18svh,164px); grid-template-rows:auto 1fr; padding:10px 14px 12px; gap:8px }
+    .pedal { grid-template-rows:auto 1fr; padding:10px 14px 12px; gap:8px }
     .caption { grid-column:1/3; justify-content:space-between }
     .footwell { grid-area:2/2; width:74px }
-    .plate { width:56px; height:62%; max-height:58px }
-    [data-action=gas] .footwell { width:62px }
-    [data-action=gas] .plate { max-height:none }
+    [data-action=brake] .plate { width:56px; height:62%; max-height:58px }
+    [data-action=gas] .footwell { width:68px }
     .hint { align-self:center; flex-direction:column; font-size:13px }
     .hint svg { width:21px; height:21px }
 }
@@ -234,30 +261,27 @@ p { color:var(--dim); margin:-6px 0 0; font-size:13px }
     [data-action=gas] .footwell { width:54px }
 }
 @media(max-width:800px) and (max-height:740px) {
-    #cluster { margin-top:6px }
+    #cluster { margin-top:12px; row-gap:10px }
     #status { min-height:16px; margin-top:3px }
     #devices { margin-bottom:4px }
     #actions,#shifter:not([hidden]) { margin-bottom:6px }
-    #dial { width:min(100%,clamp(182px,100svh - 470px,265px)) }
-    main:has(#manual[aria-pressed=true]) #dial { width:min(100%,clamp(162px,100svh - 496px,242px)) }
 }
 @media(max-width:800px) and (max-height:660px) {
     body .masthead { padding-top:0 }
     body .masthead nav { height:36px }
     main { padding-block:2px }
-    #cluster { margin:2px 0 0 }
-    .meter { margin-top:4px }
+    #cluster { margin:6px 0 0; row-gap:6px }
+    .readings strong { font-size:34px }
     .meter div { margin-top:2px; height:8px }
-    .pedal { height:110px; padding-block:6px }
+    .pedal { padding-block:6px }
     #shifter button,#ignition { min-height:44px; height:44px }
     .switch button { min-height:36px }
 }
 @media(max-width:567px) and (max-height:600px) {
     #picker label { font-size:16px }
     #specs { margin-top:4px }
-    main:has(#manual[aria-pressed=true]) #dial { width:148px }
 }
-/* Keep the dial visible while both thumbs are on the pedals in landscape. */
+/* Keep the instruments visible while both thumbs are on the pedals in landscape. */
 @media(min-width:568px) and (max-height:550px) {
     body .masthead { grid-template-columns:1fr auto 1fr; padding:0; margin-bottom:0; min-height:48px }
     body .masthead nav { grid-area:auto; height:auto; font-size:13px; gap:1vw }
@@ -267,17 +291,18 @@ p { color:var(--dim); margin:-6px 0 0; font-size:13px }
         display:grid; grid-template-columns:1fr min(57%,480px); column-gap:2vw;
         grid-template-rows:auto 1fr auto; padding:6px 0; min-height:calc(100svh - 48px);
     }
-    #controls { grid-area:1/2/4/3 }
+    #controls { grid-area:1/2/4/3; align-self:stretch }
+    #bindings { grid-template-rows:auto auto minmax(116px,1fr) }
     #picker { gap:4px }
     #picker label { font-size:clamp(15px,2vw,20px) }
     #specs { flex-wrap:wrap; margin-top:4px; gap:3px; font-size:9px }
     #specs span+span:before { margin-right:3px }
-    #cluster { margin:4px auto }
-    main #cluster #dial { width:min(100%,clamp(150px,100svh - 177px,340px)) }
-    .meter { width:94%; margin-top:4px; font-size:10px }
+    #cluster { margin:4px auto; row-gap:clamp(8px,4svh,22px) }
+    .readings strong { font-size:clamp(24px,4.6vw,50px) }
+    #scale { font-size:9px }
+    .meter { font-size:10px }
     #devices { margin-bottom:4px }
     #status { margin:0 }
-    .pedal { height:clamp(108px,100svh - 262px,166px) }
     #actions,#shifter:not([hidden]) { margin-bottom:6px }
 }
 @media(min-width:568px) and (max-height:360px) {

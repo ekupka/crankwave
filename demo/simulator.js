@@ -1,16 +1,18 @@
 import {createNode, loadLibrary, loadWorklet} from '../src/loader.js';
 import {createCompatNode} from './compat.js';
-import {LightDrive} from './drive.js';
-import {bindings, Controls, keys, readPad, slideThrottle} from './controls.js';
+import {driveCatalog, LightDrive} from './drive.js';
+import {bindings, Controls, keys, readPad, ThrottleSlide} from './controls.js';
 import {meter, scale, telemetry, units} from './instruments.js';
 
 const $ = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
 const controls = new Controls();
 const buttons = Object.fromEntries([...document.querySelectorAll('[data-action]')].map(b => [b.dataset.action, b]));
+const slides = new Map();
 const shiftUp = bindings.find(b => b.action === 'up');
 const picker = $('engine');
-let library, preset, context, worklet, node, gain, starting = false;
+let libraries, engines, engine;
+let context, worklet, node, gain, starting = false;
 let light = false, drive, frame, dash = [0, 0, 0], normalMic = 0;
 let device = 'keyboard', connected = false, noticeTimer;
 let waitForRelease = false;
@@ -26,12 +28,14 @@ function status(message = '') {
 }
 
 function choose() {
-    preset = library.physics.presets[picker.value];
+    engine = engines[picker.selectedIndex];
+    const {preset} = engine;
     $('name').textContent = preset.name;
-    $('studioLink').href = './?engine=' + encodeURIComponent(preset.key);
-    $('labLink').href = 'performance.html?engine=' + encodeURIComponent(preset.key);
+    const query = '?' + (engine.legacy ? 'legacy&' : '') + 'engine=' + encodeURIComponent(preset.key);
+    $('studioLink').href = './' + query;
+    $('labLink').href = 'performance.html' + query;
     const size = preset.litres < 1 ? Math.round(preset.litres * 1000) + ' cc' : preset.litres.toFixed(1) + ' L';
-    const cylinders = preset.key === 'mazda-rx-7' ? 'Twin rotor' :
+    const cylinders = ['mazda-rx-7', 'twin-rotor-rotary'].includes(preset.key) ? 'Twin rotor' :
         preset.cylinders + (preset.cylinders === 1 ? ' cylinder' : ' cylinders');
     $('specs').replaceChildren(...[size, cylinders, preset.gears + '-speed'].map(text => {
         const span = document.createElement('span');
@@ -69,7 +73,7 @@ $('quality').onchange = async () => {
     try {
         if (next) {
             $('qualityInfo').textContent = 'Loading Light…';
-            await library.enableLight();
+            await Promise.all(libraries.map(library => library.enableLight()));
         }
         if (node) play(dash, next);
         light = next;
@@ -89,7 +93,7 @@ function changeEngine(direction) {
 }
 
 function state([rpm, kmh, gear]) {
-    return {id:+picker.value, mic:normalMic, rpm, gear, kmh,
+    return {id:engine.id, mic:normalMic, rpm, gear, kmh,
         driving:true, ...controls.pedals};
 }
 
@@ -131,9 +135,8 @@ function report(data) {
     if (changed) status();
 }
 
-function play(initial = [preset.idle, 0, 0], useLight = light) {
-    const {module, lightVoice} = library.physics;
-    const id = +picker.value;
+function play(initial = [engine.preset.idle, 0, 0], useLight = light) {
+    const {id, preset, physics:{module, lightVoice}} = engine;
     // Only send cloneable data for this voice. The factory stays on the main thread.
     const rig = useLight ? lightVoice(id) : {module, presets:{[id]:preset}};
     const makeNode = context.audioWorklet ? createNode : createCompatNode;
@@ -164,7 +167,7 @@ function play(initial = [preset.idle, 0, 0], useLight = light) {
 }
 
 async function start() {
-    if (!preset || node || starting) return;
+    if (!engine || node || starting) return;
     // Some browsers don't count a gamepad button as an audio unlock gesture.
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive && device === 'controller') {
         status('Click Start engine once to enable controller audio.');
@@ -194,10 +197,13 @@ async function start() {
 function update() {
     if (node && !drive) node.port.postMessage(state(dash));
     const pedals = controls.pedals;
-    for (const action of ['gas', 'brake']) {
-        meter(action, pedals[action]);
-        buttons[action].style.setProperty('--pressure', pedals[action]);
+    for (const action of ['gas', 'brake']) meter(action, pedals[action]);
+    let position = pedals.gas;
+    for (const slide of slides.values()) {
+        if (slide.gas === pedals.gas) position = slide.position;
     }
+    buttons.gas.style.setProperty('--pressure', position);
+    buttons.brake.style.setProperty('--pressure', pedals.brake);
     const percent = Math.round(pedals.gas * 100);
     buttons.gas.setAttribute('aria-valuenow', percent);
     buttons.gas.setAttribute('aria-valuetext', percent + '%');
@@ -216,7 +222,7 @@ function mode(automatic) {
 
 function command(action) {
     if (action === 'mode') return mode(!controls.automatic);
-    if (!preset) return;
+    if (!engine) return;
     if (action === 'prev' || action === 'next') return changeEngine(action === 'prev' ? -1 : 1);
     if (action === 'ignition') return node ? stop() : start();
     if (action === 'gas' && !node) return start();
@@ -253,7 +259,6 @@ function show(next) {
 }
 
 // Track each finger separately so the driver can clutch and shift while dragging.
-const slides = new Map();
 $('bindings').onpointerdown = event => {
     const button = event.target.closest('.pedal, #shifter button');
     if (!button || event.button !== 0) return;
@@ -262,16 +267,20 @@ $('bindings').onpointerdown = event => {
     const action = button.dataset.action;
     if (action === 'gas') {
         controls.set('slider', {});
-        slides.set(event.pointerId, event.clientY);
-    }
-    input(event.pointerId, {[action]:action === 'gas' ? .25 : 1});
+        const rail = button.querySelector('.footwell');
+        const travel = rail.clientHeight - rail.querySelector('.plate').offsetHeight
+            - 2 * parseFloat(getComputedStyle(rail).paddingTop);
+        const slide = new ThrottleSlide(event.clientY, travel);
+        slides.set(event.pointerId, slide);
+        input(event.pointerId, {gas:slide.gas});
+    } else input(event.pointerId, {[action]:1});
 };
 $('bindings').onpointermove = ({pointerId, clientY}) => {
-    if (!slides.has(pointerId)) return;
-    const last = controls.sources.get(pointerId)?.gas || 0;
-    const gas = slideThrottle(last, clientY - slides.get(pointerId));
-    slides.set(pointerId, clientY);
-    if (gas !== last) input(pointerId, gas ? {gas} : {});
+    const slide = slides.get(pointerId);
+    if (!slide) return;
+    const last = slide.position;
+    slide.move(clientY);
+    if (slide.position !== last) input(pointerId, slide.gas ? {gas:slide.gas} : {});
 };
 $('bindings').onlostpointercapture = ({pointerId}) => {
     slides.delete(pointerId);
@@ -387,12 +396,20 @@ picker.onchange = choose;
 
 guide();
 try {
-    library = await loadLibrary();
-    const {presets} = library.physics;
-    const key = new URLSearchParams(location.search).get('engine');
-    presets.forEach((p, id) => {
-        if (!p.prop) picker.add(new Option(p.name, id, false, p.key === key));
+    libraries = await Promise.all([loadLibrary(), loadLibrary(undefined, {legacy:true})]);
+    engines = driveCatalog(...libraries.map(library => library.physics));
+    const params = new URLSearchParams(location.search);
+    const key = params.get('engine');
+    const groups = ['Current', 'Legacy'].map(label => {
+        const group = document.createElement('optgroup');
+        group.label = label;
+        return group;
     });
+    for (const {legacy, preset} of engines)
+        groups[legacy ? 1 : 0].append(new Option(preset.name, preset.key));
+    picker.replaceChildren(...groups);
+    const selected = engines.findIndex(e => key ? e.preset.key === key : e.legacy === params.has('legacy'));
+    picker.selectedIndex = Math.max(0, selected);
     choose();
     for (const id of ['engine', 'prev', 'next', 'ignition', 'quality']) $(id).disabled = false;
     if (navigator.getGamepads) poll();

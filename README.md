@@ -40,8 +40,10 @@ and select Studio to tune the same engine.
 Choose a vehicle and press **Start engine**. In Automatic, hold the throttle to
 pull away. In Manual, shift up from neutral into first. Release the throttle
 to coast or hold the clutch to rev freely. Switching modes keeps your speed
-and gear. Choosing another engine starts it at rest. The picker loads all
-road vehicles from the current catalog and skips propeller engines.
+and gear. Choosing another engine starts it at rest. The picker groups road
+vehicles under **Current** and **Legacy** and skips propeller engines.
+Try the [legacy Muscle V8](http://127.0.0.1:8766/demo/drive.html?legacy&engine=muscle-v8)
+in Normal or Light mode.
 
 | Action | Keyboard | Standard controller |
 |---|---|---|
@@ -92,7 +94,8 @@ npm start
 
 Open the printed Drive or Studio URL on the phone using the same Wi-Fi. In Drive,
 press **Throttle** to start at 25%. Slide up to accelerate harder or down to ease
-off. A 36-pixel slide up reaches full throttle. Hold still to maintain pressure
+off. Travel scales with pedal height. A Bézier curve gives finer control near
+idle and a stronger response near full throttle. Hold still to maintain pressure
 and lift to coast. You can use the brake, clutch or shifter with another finger.
 The same gesture works with a mouse. In Studio, pick an engine, then
 tap Start engine or hold Gas to rev. Tap + to engage first gear or Auto for
@@ -300,6 +303,8 @@ See [Chevrolet 350 HO](src/engines/chevrolet-350-ho.json) for a full layout and
 | `block` | Three resonance frequencies in Hz |
 | `rattleHz` | Gasoline [rattle response](docs/PROFILES.md#gasoline-rattle) in Hz. Lower values let slower burns excite more rattle. The default of 0 uses the third block mode. Four-stroke gasoline engines scale the strike response by the same frequency ratio. |
 | `caseHz` | Optional crankcase resonance in Hz for four-stroke gasoline engines. Also enables a damped valve-seat response through the head cover. Defaults to 0 (off). |
+| `burnDilution` | How strongly leftover exhaust gas [slows the burn](docs/PROFILES.md#idle-burn-on-the-bikes) on four-stroke gasoline engines, from 0 to 4. Higher values burn later at idle and leave more pressure for the exhaust. Defaults to 0, which keeps the original mild stretch. |
+| `accessory` | Shaft power in W taken by the alternator. Raises the idle load, mostly on small engines. Defaults to 0. |
 | `bodyHz` | Optional low structural resonance in Hz. Positive values enable a softer knock response and a pressure-driven thump on the mechanical mic. Defaults to 0 (off). |
 | `panelHz` | Optional second body resonance in Hz. Requires `bodyHz`. Combustion excites the panel. On twin-bank diesels, cylinder pressure drives cab pitch and bending instead. |
 | `shellHz` | Optional muffler casing resonance in Hz, driven by the pressure in its lining. |
