@@ -5,6 +5,20 @@
 #include "dsp.h"
 #include "spec.h"
 
+// First bending mode of a thin steel muffler wall driven by lining pressure.
+// Far-field pressure is proportional to surface acceleration. Use the
+// high-pass response s²/(s² + s*w/Q + w²), prewarped at resonance.
+static Biquad shellRadiator(double hz, double mm) {
+    constexpr double q = 11, participation = 0.065;
+    const double w = 2 * PI * hz / SR;
+    const double a = std::sin(w) / (2 * q), c = std::cos(w);
+    // Input is pressure integrated over the casing (N). Steel weighs
+    // 7.85 kg/m² per mm. Output in mPa at one metre, like the tip.
+    const double gain = 1000 * 1.19 * participation / (4 * PI * 7.85 * mm);
+    const double b = gain * (1 + c) / (2 * (1 + a));
+    return {b, -2 * b, b, -2 * c / (1 + a), (1 - a) / (1 + a)};
+}
+
 // Part of the packed annulus around a perforated tube. The gas in the holes
 // moves, the packing resists it and the gas behind it is compressed. Use volume
 // flow (m3/s) and gauge pressure (Pa).
@@ -38,6 +52,7 @@ struct ExhaustJunction {
     OnePole jetLow, jetHigh;
     Lining lining;
     double jet = 0, share = 0;             // share of the silencer's lining, 0 for a plain joint
+    double shellArea = 0;
 
     void initJet(double inlet, double outlet, size_t branches = 1) {
         const double throat = std::min(inlet, outlet);
@@ -93,6 +108,7 @@ static std::vector<ExhaustJunction> fitSilencers(std::vector<PipeSpec>& path) {
         for (size_t i : {k - 1, end - 1}) {
             joints[i].lining = half;
             joints[i].share = 0.5;
+            joints[i].shellArea = 0.5 * PI * bore * length * lined;
         }
     }
     for (size_t k = 0; k < joints.size(); ++k) joints[k].initJet(path[k].dia, path[k + 1].dia);

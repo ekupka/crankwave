@@ -126,6 +126,26 @@ struct Pipe {
     }
 };
 
+// The throttle jet forms downstream. Estimate the fraction of acoustic
+// power that travels upstream with the plane-wave area step transmission.
+// Propagate once to the open inlet, independently of the mass solver.
+struct IntakeJet {
+    Delay path;
+    OnePole loss, tip;
+
+    void init(const Pipe& duct, const OnePole& inlet) {
+        path.init(duct.D);
+        loss = duct.lossF;
+        tip = inlet;
+    }
+    double radiate(const Pipe& duct, double throat, double source) {
+        const double ratio = throat / duct.S;
+        const double arrived = loss.lp(path.read(duct.D)) * duct.g;
+        path.write(source * 2 * std::sqrt(ratio) / (1 + ratio));
+        return arrived - 0.96 * tip.lp(arrived);
+    }
+};
+
 // Gas flow through a valve between a volume (cylinder) and the end of a pipe.
 // Solved implicitly, so it stays stable no matter how far the valve is open.
 // Returns mass flow out of the volume in kg/s; Upipe is the flow entering the pipe.

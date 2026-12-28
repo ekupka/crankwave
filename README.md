@@ -298,10 +298,12 @@ See [Chevrolet 350 HO](src/engines/chevrolet-350-ho.json) for a full layout and
 | `borePositions` | Optional array in `cyl` row order. Each value locates a bore along its bank from −1 to +1. Defaults to equal spacing in row order within each bank. A single bore defaults to 0. |
 | `exhaust` | One row per section from collector to tip, used for each bank. Each row contains length in metres, diameter in metres, loss cutoff in Hz and gain from 0 to 1. |
 | `block` | Three resonance frequencies in Hz |
-| `rattleHz` | Gasoline [rattle response](docs/PROFILES.md#gasoline-rattle) in Hz. Lower values let slower burns excite more rattle. The default of 0 uses the third block mode. |
+| `rattleHz` | Gasoline [rattle response](docs/PROFILES.md#gasoline-rattle) in Hz. Lower values let slower burns excite more rattle. The default of 0 uses the third block mode. Four-stroke gasoline engines scale the strike response by the same frequency ratio. |
+| `caseHz` | Optional crankcase resonance in Hz for four-stroke gasoline engines. Also enables a damped valve-seat response through the head cover. Defaults to 0 (off). |
 | `bodyHz` | Optional low structural resonance in Hz. Positive values enable a softer knock response and a pressure-driven thump on the mechanical mic. Defaults to 0 (off). |
 | `panelHz` | Optional second body resonance in Hz. Requires `bodyHz`. Combustion excites the panel. On twin-bank diesels, cylinder pressure drives cab pitch and bending instead. |
 | `shellHz` | Optional muffler casing resonance in Hz, driven by the pressure in its lining. |
+| `shellMm` | Steel muffler wall thickness in mm. A positive value (at least 0.1) requires `shellHz` and models radiation from the moving wall. Zero keeps the original casing response. |
 | `tipHighpassHz` | High-pass cutoff in Hz for the radiated tailpipe signal. Leaves pipe reflections and casing radiation unchanged. Defaults to 80. Set it to 0 to turn it off. |
 | `blown`, `bov` | Induction type (`None`, `Turbo`, `Roots`) and valve (`None`, `BlowOff`, `Flutter`) |
 
@@ -310,6 +312,10 @@ recalibrates changed profiles as needed. Run `npm run calibrate` to cache
 gains in `wasm/physics.wasm` and generate light parameters for new or changed
 profiles. A light voice with no matching calibration will throw at creation.
 Run `npm test` to verify both renderers. Neither command needs Zig.
+
+The new casing fields change the packed profile format. Deploy the profile
+loader, worklet, engine JSON and WASM assets together. See the
+[low-speed measurements](docs/PROFILES.md#gasoline-idle-and-throttle-noise).
 
 ### Diesel injection
 

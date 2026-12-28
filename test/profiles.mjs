@@ -23,6 +23,15 @@ assert.equal(b.exhaust.length, 2);
 assert.equal(b.idle, 900);
 assert.equal(v.diesel, true);
 assert.equal(b.pilotShare, 0);
+assert.equal(b.caseHz, 0);
+assert.equal(b.shellMm, 0);
+const [bike, short] = await read({
+    bike: {...base, diesel: false, caseHz: 195, shellHz: 138, shellMm: 1},
+    short: {preset: 'bike', shellHz: 185}
+});
+assert.equal(short.caseHz, bike.caseHz);
+assert.equal(short.shellMm, 1);
+assert.equal(short.shellHz, 185);
 assert.equal(b.lateShare, 0);
 const split = {preset: 'base', pilotShare: 0.1, twinPilot: true, lateShare: 0.04};
 const [, , main] = await read({base, split, main: {
@@ -53,6 +62,9 @@ for (const invalid of [
     {redLine: 7000}, {redline: 500}, {idle: '900'}, {gears: 2.5}, {diesel: 1},
     {bodyHz: -1}, {bodyHz: 24000}, {panelHz: 53}, {bodyHz: 78, panelHz: -1},
     {rattleHz: -1}, {rattleHz: 24000}, {rattleHz: '78'},
+    {caseHz: 185}, {diesel: false, caseHz: -1}, {diesel: false, caseHz: 24000},
+    {diesel: false, kind: 'TwoStroke', caseHz: 185},
+    {shellMm: 1}, {shellHz: 150, shellMm: -1}, {shellHz: 150, shellMm: 0.01},
     {borePositions: null}, {borePositions: [0]}, {borePositions: [0, 1.01]},
     {borePositions: [-1.1, 0]}, {borePositions: [0, NaN]}, {borePositions: [0, '1']},
     {pilotShare: 0.1, burnDur: 0.5}, {lateShare: 0.1, burnDur: 151},

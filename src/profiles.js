@@ -13,7 +13,8 @@ export const scalarDefaults = {
     grip: 0.9, squeal: 1, pedalTime: 0.2,
     propeller: false, propGear: 1, propBlades: 3, propLevel: 0.5,
     bodyHz: 0, panelHz: 0, shellHz: 0, tipHighpassHz: 80, rattleHz: 0,
-    pilotShare: 0, pilotSpacing: 8, twinPilot: false, lateShare: 0, lateDelay: 28
+    pilotShare: 0, pilotSpacing: 8, twinPilot: false, lateShare: 0, lateDelay: 28,
+    caseHz: 0, shellMm: 0
 };
 
 const enums = {
@@ -86,8 +87,10 @@ function validate(id, s) {
     for (const key of ['gears','propBlades'])
         check(Number.isInteger(s[key]) && s[key] > 0 && s[key] <= 0x7fffffff, key);
     check(s.blown === 'None' || s.boostBar > 0, 'boostBar');
-    for (const key of ['bodyHz','panelHz','shellHz','tipHighpassHz','rattleHz'])
+    for (const key of ['bodyHz','panelHz','shellHz','tipHighpassHz','rattleHz','caseHz'])
         check(s[key] >= 0 && s[key] < 24000, key);
+    check(!s.caseHz || (s.kind === 'FourStroke' && !s.diesel), 'caseHz requires a four-stroke gasoline engine');
+    check(s.shellMm === 0 || (s.shellHz > 0 && s.shellMm >= 0.1), 'shellMm');
     check(!s.panelHz || s.bodyHz > 0, 'panelHz requires bodyHz');
     check(Array.isArray(s.block) && s.block.length === 3 &&
         s.block.every(hz => Number.isFinite(hz) && hz > 0 && hz < 24000), 'block');

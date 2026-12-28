@@ -23,6 +23,7 @@
   "ductLen": 0.54,
   "inLevel": 0.28,
   "mechLevel": 0.14,
+  "caseHz": 126,
   "exLevel": 0.78,
   "block": [930, 1980, 3510],
   "mass": 1315,

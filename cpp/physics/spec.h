@@ -38,8 +38,10 @@ struct EngineSpec {
     double exLevel, inLevel, mechLevel, gearWhine;
     std::array<double, 3> block;           // structure resonances, Hz
     double rattleHz;                       // gasoline pressure-rise response, 0 uses upper block mode
+    double caseHz;                         // exposed crankcase mode, 0 disables it
     double bodyHz;                         // low structural mode, 0 disables it
     double panelHz, shellHz;               // sprung panel and muffler casing modes, Hz
+    double shellMm;                        // steel wall thickness, 0 uses legacy casing response
     double tipHighpassHz;                  // low cut on tailpipe radiation, 0 disables it
 
     double mass, vmax;

@@ -42,6 +42,19 @@ static void checkJunctions() {
     const PipeSpec wider{0.36, 0.06, 2100, 0.90};
     const auto muffler = fitted({pipe, body, pipe});
     const auto split = fitted({pipe, half, half, pipe});
+    const double area = PI * body.dia * body.len;
+    assert(std::fabs(muffler[0].shellArea + muffler[1].shellArea - area) < 1e-12);
+    assert(std::fabs(split[0].shellArea + split[2].shellArea - area) < 1e-12);
+
+    auto thin = shellRadiator(180, 1), thick = shellRadiator(180, 2);
+    double peak = 0;
+    for (int i = 0; i < RATE; ++i) {
+        const double force = i < RATE / 2 ? area * std::sin(2 * PI * 180 * i / SR) : area;
+        const double y = thin.run(force);
+        assert(std::fabs(y - 2 * thick.run(force)) < 1e-9);
+        peak = std::max(peak, std::fabs(y));
+    }
+    assert(peak > 0.5 && std::fabs(thin.run(area)) < 1e-8);
 
     // The lining passes the bass and absorbs the treble. Half sits at each end.
     const auto end = [&](double hz) { return response(muffler[0], pipe.dia, hz); };
@@ -82,6 +95,29 @@ static void checkJunctions() {
     assert(energy > 0);
     std::printf("Silencer end at 50, 200 and 1000 Hz: %.2f, %.2f, %.2f. "
         "Verified jet scaling and equal-bore joins.\n", end(50), end(200), end(1000));
+}
+
+static void checkIntakeJet() {
+    Pipe duct;
+    duct.init(0.345, 0.003, 345, 1.19, 7000, 0.97, 0);
+    OnePole inlet;
+    inlet.set(1600);
+    IntakeJet full, small, shut;
+    full.init(duct, inlet);
+    small.init(duct, inlet);
+    shut.init(duct, inlet);
+    double peak = 0;
+    for (int i = 0; i < RATE; ++i) {
+        const double source = i == 0 ? 1 : 0;
+        const double x = full.radiate(duct, duct.S, source);
+        const double y = small.radiate(duct, 0.04 * duct.S, source);
+        if (i < 48) assert(std::fabs(x) < 1e-12);
+        assert(shut.radiate(duct, 0, source) == 0);
+        assert(std::fabs(y - x * 0.4 / 1.04) < 1e-7);
+        peak = std::max(peak, std::fabs(x));
+    }
+    assert(peak > 0.1 && duct.outF == 0 && duct.outB == 0);
+    std::puts("Verified throttle noise delay and area transmission.");
 }
 
 static void checkOutlet() {
@@ -292,6 +328,7 @@ int main() {
     Voice::checkInjection();
     checkBoreVariation();
     checkFlywheel();
+    checkIntakeJet();
     checkOutlet();
     checkHeat();
     checkJunctions();

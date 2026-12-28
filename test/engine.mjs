@@ -532,6 +532,22 @@ for (const [key, min, max] of [
     assert(db > min && db < max, key + ' idle clatter (dB) ' + db);
 }
 
+// A single has long firing gaps. Keep a distinct beat without dropping
+// back to isolated clicks. Use the same 3 ms windows as the flat-fours.
+for (const key of ['honda-cg-160', 'honda-super-cub', 'honda-grom']) {
+    const id = presets.findIndex(p => p.key === key);
+    checkPulses(steady(id, presets[id].idle, 0), key);
+}
+
+// A partially open throttle used to bypass the inlet and dominate the
+// treble on the V10. Still require some broadband exhaust texture.
+{
+    const id = presets.findIndex(p => p.key === 'grand-prix-v10');
+    const {band} = spectrum(steady(id, 8000, 0.2), rate);
+    const hiss = 10 * Math.log10(band(8000, 16000) / band(200, 1600));
+    assert(hiss > -30 && hiss < -19, 'V10 part-throttle treble (dB) ' + hiss);
+}
+
 // A body mode changes knock and calibration, but should not restore
 // the large high-frequency rattle of a flexible air-cooled engine.
 for (const key of ['fiat-punto-1200', 'toyota-corolla-le']) {

@@ -264,6 +264,7 @@ private:
     int thermalClock = 0;
     Pipe duct;
     OnePole ductTip, inNoise;
+    IntakeJet intakeJet;
     Rng rng;
 
     double cycle = 720, norm = 1;             // shaft degrees per cycle; scale to 4-stroke degrees
@@ -301,9 +302,11 @@ private:
     Biquad cheeks;
 
     Biquad res[3], body, panel, impact, rattle, mounts, head, cover;
+    Biquad crankcase, seat;
+    double bearingLoad = 0, seatEnv = 0, casePower = 0;
     double rocking = 0, headLevel = 0, cabPower = 0;
     bool splitBankCab = false;
-    double strike = 0;
+    double strike = 0, blockStrike = 0;
     double tick = 0; OnePole tickLp, knockHp, mechLp;
 
     double gEx = 1, gIn = 1, gMech = 1;
@@ -416,7 +419,8 @@ private:
             // Keep jet noise independent of combustion variation and afterfire.
             bk.jetRng.s = 0xB5297A4Du + 0x68E31DA4u * unsigned(b);
             bk.collector.initJet(spec.headerDia, spec.exhaust.front().dia, bk.heads.size());
-            if (spec.shellHz > 0) bk.shell.bandpass(spec.shellHz, 4, SR);
+            if (spec.shellMm > 0) bk.shell = shellRadiator(spec.shellHz, spec.shellMm);
+            else if (spec.shellHz > 0) bk.shell.bandpass(spec.shellHz, 4, SR);
             if (spec.tipHighpassHz > 0) bk.radiation.set(spec.tipHighpassHz);
             const double pan = nb == 1 ? 0 : (2.0 * b / (nb - 1) - 1) * 0.55;
             bk.panL = std::cos((pan + 1) * PI / 4); bk.panR = std::sin((pan + 1) * PI / 4);
@@ -425,9 +429,15 @@ private:
         duct.init(spec.ductLen, Athr * 1.7, cIn, rhoIn, 7000, 0.97, 0);
         ductTip.set(clampd(0.18 * cIn / std::sqrt(Athr * 1.7 / PI), 500, 6000));
         inNoise.set(3500);
+        if (!spec.diesel) intakeJet.init(duct, ductTip);
 
         for (int i = 0; i < 3; ++i) res[i].bandpass(spec.block[i], i == 0 ? 2.2 : 3.0, SR);
         if (spec.bodyHz > 0) body.bandpass(spec.bodyHz, 2.5, SR);
+        if (spec.caseHz > 0) {
+            crankcase.bandpass(spec.caseHz, 12, SR);
+            seat.bandpass(spec.block[0] * 0.72, 4, SR);
+            cover.lowpass(spec.block[1], 0.7, SR);
+        }
         if (spec.panelHz > 0) {
             splitBankCab = spec.diesel && nb == 2;
             if (splitBankCab) configureCab();
@@ -780,6 +790,11 @@ private:
             // The rattle response is independent of the low body mode.
             const double hz = spec.rattleHz > 0 ? spec.rattleHz : spec.block[2];
             c.rattleEnv = std::max(c.rattleEnv, hit * flameScatter(dp, hz));
+            // Slow pressure rises couple less strongly into the block.
+            // Body and panel modes still receive the full impulse.
+            // Scale the two response frequencies together on tuned blocks.
+            const double lower = spec.block[0] * (hz / spec.block[2]);
+            blockStrike += hit * portion * (spec.kind == Kind::FourStroke ? flameScatter(dp, lower) : 1);
         }
         strike += hit * portion;
     }
@@ -905,6 +920,16 @@ private:
         profileMark(3);
 
         compress(c, volume(a), ph, dTheta, PATM, torque, knock);
+        if (spec.caseHz > 0 && !muteExtras) {
+            // Axial force transmitted by the rod, per unit piston area.
+            // Recover crank angle from slider height to avoid another trig lookup.
+            const double h = rodL + crankR - (c.V - Vc) / pistonA;
+            const double cs = (h * h + crankR * crankR - rodL * rodL) / (2 * h * crankR);
+            const double speed = dTheta * SR;
+            const double acc = crankR * speed * speed * (cs + crankR / rodL * (2 * cs * cs - 1));
+            // Piston, pin and reciprocating share of the rod, estimated kg/m².
+            bearingLoad += (c.P - PATM - 45 * acc) * 1e-6;
+        }
         profileMark(4);
         exhaustFlow(c, Aex * opening(a, spec.evo, spec.evc));
         profileMark(5);
@@ -995,7 +1020,10 @@ private:
 
         const double hiss = inNoise.lp(rng.bi()) * std::fabs(Ud) * duct.Z * 0.05 * jet;
         const double back = -ductTip.lp(duct.outF) * 0.96;
-        in = duct.outF + back + hiss;
+        // Diesels have no throttle plate. Keep the original full-jet
+        // reference for the per-mic gain calibration.
+        const double upstream = spec.diesel || muteExtras ? hiss : intakeJet.radiate(duct, Athr * open, hiss);
+        in = duct.outF + back + upstream;
         duct.send(duct.outB + duct.Z * Ud, back);
     }
 
@@ -1039,7 +1067,10 @@ private:
                     const double pj = b.pj + mix * (avg - b.pj);
                     // The gas in the lining loads the casing even after the
                     // incident pulse has left the main pipe.
-                    if (spec.shellHz > 0) b.shellPressure += b.joints[k].lining.pressure * b.joints[k].share;
+                    if (spec.shellHz > 0) {
+                        const auto& joint = b.joints[k];
+                        b.shellPressure += joint.lining.pressure * (spec.shellMm > 0 ? joint.shellArea : joint.share);
+                    }
                     const double nextIn = pj - q.outB;
                     p.sendHot(b.fIn, pj - p.outF);
                     b.fIn = nextIn;
@@ -1056,9 +1087,10 @@ private:
                     p.sendHot(b.fIn, back);
                     rad = b.air.lp(rad);
                     // Low-frequency rolloff belongs to the open end only.
-                    // The facing wall of the casing moves against the tip.
+                    // The legacy casing model uses a reversed velocity signal.
                     if (spec.tipHighpassHz > 0) rad = b.radiation.hp(rad);
-                    if (spec.shellHz > 0) rad -= 0.12 * b.shell.run(b.shellPressure);
+                    if (spec.shellHz > 0)
+                        rad += (spec.shellMm > 0 ? 1 : -0.12) * b.shell.run(b.shellPressure);
                     exL += rad * b.panL; exR += rad * b.panR;
                 }
             }
@@ -1277,7 +1309,7 @@ private:
         if (muteExtras) return;
         // A short impact followed by a diffuse mechanical decay. Keep the
         // pressure-scaled component independent of the full-load mic calibration.
-        double pulse = impact.run(spec.diesel ? 0.35 * strike + scatter : strike + 1.2 * scatter)
+        double pulse = impact.run(spec.diesel ? 0.35 * strike + scatter : blockStrike + 1.2 * scatter)
                      + (spec.diesel ? 0.4 : 0.5) * rattle.run(scatter);
         if (spec.diesel) {
             // A short, bright burst over the longer diffuse block vibration.
@@ -1285,6 +1317,22 @@ private:
             pulse += cover.run(head.run(headLevel * (0.60 * clatter + 0.18 * scatter)));
         }
         strike -= strike * DT * 1800;
+        blockStrike -= blockStrike * DT * 1800;
+        if (spec.caseHz > 0) {
+            // Separate the slow flexing of the bearing supports from the
+            // shorter vibration of the exposed head after valve seating.
+            const double flex = crankcase.run(bearingLoad / cyls.size());
+            bearingLoad = 0;
+            // Limit sustained resonance as the firing orders sweep past the mode.
+            casePower += DT * 40 * (flex * flex - casePower);
+            seatEnv = std::max(seatEnv, tick / (1 + 3 * tick));
+            const double chatter = seat.run(seatEnv * noise);
+            seatEnv -= seatEnv * DT * 44;
+            mech += 9 * flex / std::sqrt(1 + 600 * casePower) * spec.mechLevel;
+            // Both closing valves and flame scatter excite the same metal
+            // cover. Its finite bandwidth limits the broadband vibration.
+            pulse = cover.run(pulse + 1.55 * chatter);
+        }
         mech += pulse * (spec.diesel ? 26 : 13) * spec.mechLevel;
         // Rubber stiffens under sustained torque. Scale the transmitted
         // vibration with the slowly varying preload, not pedal position.

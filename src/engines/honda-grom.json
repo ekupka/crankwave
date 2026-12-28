@@ -12,6 +12,7 @@
   "exLevel": 0.7,
   "inLevel": 0.46,
   "mechLevel": 0.25,
+  "shellHz": 185,
   "mass": 176,
   "vmax": 103,
   "gears": 5,

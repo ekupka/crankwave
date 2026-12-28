@@ -24,6 +24,7 @@
   "crackle": 0.24,
   "inLevel": 0.48,
   "mechLevel": 0.22,
+  "caseHz": 300,
   "block": [1160, 2520, 4520],
   "mass": 258,
   "vmax": 210,

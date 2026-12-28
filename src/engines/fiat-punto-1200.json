@@ -23,6 +23,7 @@
   "plenum": 1.85,
   "ductLen": 0.44,
   "exLevel": 0.84,
+  "caseHz": 146,
   "inLevel": 0.33,
   "mechLevel": 0.22,
   "block": [1080, 2240, 3920],

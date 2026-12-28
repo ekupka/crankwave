@@ -123,10 +123,65 @@ along the bank affects how strongly vibration reaches the block. The
 noise and fuel sequences are independent and repeatable, so changing an
 acoustic setting leaves the sequence of charges intact.
 
+### Gasoline idle and throttle noise
+
+The block strike on a four-stroke gasoline engine now responds to the
+pressure rise during 5–15% heat release. It uses the same response law as
+the rattle, with the first block frequency in place of the third. An
+explicit `rattleHz` scales both response frequencies proportionally. The
+body and panel still receive the full leading impulse. Pressure rise is a
+useful estimate of excitation. The 25 kPa scale is a tuning assumption.
+
+Weakening that strike alone left long quiet gaps on the singles. The five
+current bikes, Punto and Corolla profiles now include a crankcase mode
+(`caseHz`). It responds to cylinder pressure and the reciprocating inertia
+of the piston and rod, with primary and second-order acceleration. Each
+valve closing also excites a short vibration through the head cover. The
+three Honda singles use pressure in the existing silencer lining to drive
+a steel wall. Its acceleration radiates alongside the tip. Changing
+`shellMm` changes the moving mass at a fixed `shellHz`. These acoustic
+paths leave crank torque, valve flow and exhaust reflections alone.
+
+The bearing and casing paths are motivated by [Mohite et al. on motorcycle
+engine vibration](https://doi.org/10.4271/2015-01-2244) and [Maruyama and Naoe
+on a small air-cooled single](https://doi.org/10.4271/2014-32-0105).
+Frequencies, damping, reciprocating mass per piston area (45 kg/m²),
+wall thickness and effective radiating area are estimates.
+
+| Outside mic, idle | Previous contrast | Updated contrast |
+|---|---:|---:|
+| CG 160 | 26.5 dB | 12.5 dB |
+| Grom | 27.0 dB | 13.4 dB |
+| Super Cub | 24.9 dB | 12.3 dB |
+| MT-07 | 14.8 dB | 8.7 dB |
+| CB750 | 21.7 dB | 11.0 dB |
+
+Contrast uses the sliding 3 ms method in [Midrange and pulse decay](#midrange-and-pulse-decay)
+on seconds 2–5 at zero pedal and preset idle. For context, the median of
+eight two-second windows at 18–34 s in [16HPanskaFantys_Tomas's Yamaha
+YBR 125 idle](https://freesound.org/people/16HPanskaFantys_Tomas/sounds/499236/)
+(CC0, HQ preview) was about 11 dB. Its firing harmonics suggest roughly
+1,200 rpm. At 1,200 rpm the updated Honda singles still measure 18–19 dB.
+Motorcycle, microphone and surroundings differ. The automated test uses
+the existing 160–1,200 Hz approximation with non-overlapping windows.
+
+The throttle jet used to reach the microphone directly. The gasoline
+model now estimates how much sound travels upstream through the throttle
+opening, using the area change into the duct. This signal travels once
+through the same delay, wall loss and inlet radiation response as the
+intake waves. It stays separate from the manifold pressure solver.
+Calibration retains the original full-jet reference.
+
+On the legacy Grand Prix V10 at 8,000 rpm and 20% pedal, 8–16 kHz power
+relative to 200–1,600 Hz fell from −13.6 to −23.3 dB. At full pedal it
+changed from −26.5 to −26.9 dB. These are four-second outside-mic
+holds after two seconds of warmup, averaged to mono with the spectrum
+estimator in the engine tests. These levels track the hiss regression.
+We have no matched recording of this race engine.
+
 ### Gasoline rattle
 
-The initial strike still follows the estimated pressure of the charge.
-For the rattle that follows it, the model measures how quickly heat release
+For the rattle after the initial strike, the model measures how quickly heat release
 raises cylinder pressure during the leading edge of the burn. A gradual
 rise excites less rattle. The response time comes from the third block
 mode unless the profile sets `rattleHz`. The Beetles and Kombi explicitly
